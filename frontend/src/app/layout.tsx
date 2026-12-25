@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import './globals.css';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { Snowfall } from '@/components/Snowfall';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  title: 'Build for Andhra Pradesh – Edition 1 | RGUKT-AP 30-Days Challenge',
+  description:
+    '30-Days Challenge – Build for Andhra Pradesh – Edition 1. An initiative from RGUKT-AP University Centre for Innovation and Frontier Technologies (UCIFT), Amaravati Quantum Valley, Medha Towers, Vijayawada.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B0F19' },
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" suppressHydrationWarning className={plusJakartaSans.variable}>
+      <body className="font-sans antialiased min-h-screen bg-canvas text-ink selection:bg-brand/15 selection:text-ink">
+        <ThemeProvider>
+          <Snowfall />
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

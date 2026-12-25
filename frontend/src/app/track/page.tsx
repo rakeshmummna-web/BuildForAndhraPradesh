@@ -1,0 +1,120 @@
+'use client';
+
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { AlertCircle, Loader2, Search } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { PassCard } from '@/components/PassCard';
+import { lookupRegistration, RegistrationRecord } from '@/lib/api';
+import { BlurFade, WordReveal } from '@/components/motion';
+
+function TrackContent() {
+  const params = useSearchParams();
+  const initialId = params.get('id') || '';
+  const [query, setQuery] = useState(initialId);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [record, setRecord] = useState<RegistrationRecord | null>(null);
+
+  const runLookup = async (val: string) => {
+    const trimmed = val.trim();
+    if (trimmed.length < 3) {
+      setError('Enter your Registration ID (e.g. BFA-27-1001A) or Team Leader email.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await lookupRegistration(trimmed);
+      setRecord(res.data);
+    } catch (err) {
+      setRecord(null);
+      setError(err instanceof Error ? err.message : 'No matching registration found.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialId) runLookup(initialId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialId]);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div className="mb-7">
+        <BlurFade immediate y={8}>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand">
+            Registration Lookup
+          </p>
+        </BlurFade>
+        <h1 className="mt-2 text-[32px] sm:text-[42px] font-bold tracking-[-0.03em] text-ink">
+          <WordReveal text="Track your team pass" immediate stagger={0.055} />
+        </h1>
+        <BlurFade immediate delay={0.14}>
+          <p className="mt-2.5 text-[15px] sm:text-[16px] text-muted">
+            Enter your Registration ID or Team Leader email to view your current status.
+          </p>
+        </BlurFade>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          runLookup(query);
+        }}
+        className="flex flex-col sm:flex-row gap-3 mb-4"
+      >
+        <div className="relative flex-1">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="e.g. BFAP-E1-1234A or leader@rguktn.ac.in"
+            className="w-full rounded-md border border-line bg-canvas pl-10 pr-4 py-3 text-[14px] text-ink placeholder:text-muted/70 outline-none focus:border-brand"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-60"
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Lookup pass'}
+        </button>
+      </form>
+
+      <p className="mb-8 text-[13px] text-muted">
+        Enter the Registration ID from your pass or your registered Team Leader email.
+      </p>
+
+      {error && (
+        <div className="mb-6 flex items-center gap-2.5 border border-brand/40 bg-brand-soft px-4 py-3 text-[14px] text-brand">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {record && (
+        <BlurFade immediate y={10}>
+          <PassCard record={record} />
+        </BlurFade>
+      )}
+    </div>
+  );
+}
+
+export default function TrackPage() {
+  return (
+    <div className="min-h-screen bg-canvas text-ink flex flex-col">
+      <Navbar />
+      <main className="flex-1 bg-surface py-10 sm:py-12">
+        <Suspense fallback={<div className="text-center py-20 text-muted">Loading…</div>}>
+          <TrackContent />
+        </Suspense>
+      </main>
+      <Footer />
+    </div>
+  );
+}
