@@ -29,6 +29,7 @@ const EMPTY_PARTICIPANT = (role: string): MemberPayload => ({
   email: '',
   phone: '',
   gender: '',
+  campus: '',
   rollNumber: '',
   yearOfStudy: 'E3',
   branch: '',
@@ -121,6 +122,27 @@ function ParticipantFields({
       </div>
 
       <div>
+        <label className={labelCls} htmlFor={`${idPrefix}-campus`}>
+          Campus / college name *
+        </label>
+        <select
+          id={`${idPrefix}-campus`}
+          value={data.campus || ''}
+          onChange={(e) => onChange('campus', e.target.value)}
+          className={inputCls}
+        >
+          <option value="" className="bg-canvas text-muted">
+            Select campus / college
+          </option>
+          {CAMPUS_SELECT_OPTIONS.map((opt) => (
+            <option key={opt} value={opt} className="bg-canvas text-ink">
+              {opt}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
         <label className={labelCls} htmlFor={`${idPrefix}-rollNumber`}>
           Roll / ID number
         </label>
@@ -152,7 +174,7 @@ function ParticipantFields({
         </select>
       </div>
 
-      <div className="sm:col-span-2">
+      <div>
         <label className={labelCls} htmlFor={`${idPrefix}-branch`}>
           Branch / department
         </label>
@@ -242,6 +264,7 @@ export function RegistrationWizard() {
     }
     if (p.phone.trim().length < 8) return `Please enter a valid phone number for ${who}.`;
     if (!p.gender) return `Please select gender for ${who}.`;
+    if (!p.campus) return `Please select campus / college name for ${who}.`;
     return null;
   };
 
@@ -464,7 +487,7 @@ export function RegistrationWizard() {
                 <div className="pb-4 border-b border-line">
                   <h2 className="text-[22px] font-semibold text-ink">Team registration</h2>
                   <p className="mt-1 text-[14px] text-muted">
-                    Eligible for students of RGUKT-AP. Teams must have 3 to 5 students (solo and 2-member teams are not accepted).
+                    Eligible for students of RGUKT-AP. Teams must have 3 to 5 students (solo and 2-member teams are not accepted). Inter-campus teams across all RGUKT-AP campuses are encouraged.
                   </p>
                 </div>
 
@@ -516,7 +539,7 @@ export function RegistrationWizard() {
 
                   <div>
                     <label className={labelCls} htmlFor="campus">
-                      RGUKT-AP campus *
+                      Primary RGUKT-AP campus *
                     </label>
                     <select
                       id="campus"
@@ -530,6 +553,9 @@ export function RegistrationWizard() {
                         </option>
                       ))}
                     </select>
+                    <p className="mt-1 text-[12px] text-muted">
+                      Each member can select their own campus in the next steps.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -557,7 +583,7 @@ export function RegistrationWizard() {
                     Team member details ({members.length})
                   </h2>
                   <p className="mt-1 text-[14px] text-muted">
-                    Same details required for each additional team member.
+                    Same details required for each additional team member. Inter-campus teammates can choose their own RGUKT-AP campus.
                   </p>
                 </div>
 
@@ -601,14 +627,20 @@ export function RegistrationWizard() {
                     </div>
                     <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-[14px]">
                       <span className="font-medium text-ink">
-                        {leader.fullName} <span className="text-muted font-normal">(Leader · {leader.gender})</span>
+                        {leader.fullName}{' '}
+                        <span className="text-muted font-normal">
+                          (Leader · {leader.gender} · {leader.campus})
+                        </span>
                       </span>
                       <span className="text-muted">{leader.email} · {leader.phone}</span>
                     </div>
                     {members.map((m, idx) => (
                       <div key={idx} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-[14px]">
                         <span className="text-ink">
-                          {m.fullName} <span className="text-muted">(Member {idx + 2} · {m.gender})</span>
+                          {m.fullName}{' '}
+                          <span className="text-muted">
+                            (Member {idx + 2} · {m.gender} · {m.campus})
+                          </span>
                         </span>
                         <span className="text-muted">{m.email} · {m.phone}</span>
                       </div>

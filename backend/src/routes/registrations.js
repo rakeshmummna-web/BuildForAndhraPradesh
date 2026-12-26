@@ -100,6 +100,7 @@ router.post('/', async (req, res, next) => {
           fullName: record.leader.fullName,
           email: record.leader.email,
           gender: record.leader.gender,
+          campus: record.leader.campus,
           yearOfStudy: record.leader.yearOfStudy,
           branch: record.leader.branch,
         },
@@ -107,6 +108,7 @@ router.post('/', async (req, res, next) => {
         members: record.members.map((m) => ({
           fullName: m.fullName,
           gender: m.gender,
+          campus: m.campus,
           role: m.role,
           yearOfStudy: m.yearOfStudy,
           branch: m.branch,
@@ -177,6 +179,7 @@ router.get('/lookup', async (req, res, next) => {
           fullName: record.leader.fullName,
           email: record.leader.email,
           gender: record.leader.gender,
+          campus: record.leader.campus,
           yearOfStudy: record.leader.yearOfStudy,
           branch: record.leader.branch,
           role: record.leader.role,
@@ -184,6 +187,7 @@ router.get('/lookup', async (req, res, next) => {
         members: (record.members || []).map((m) => ({
           fullName: m.fullName,
           gender: m.gender,
+          campus: m.campus,
           yearOfStudy: m.yearOfStudy,
           branch: m.branch,
           role: m.role,

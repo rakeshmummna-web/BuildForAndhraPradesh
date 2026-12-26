@@ -151,6 +151,7 @@ router.get('/export', async (_req, res, next) => {
       'Leader Name',
       'Leader Email',
       'Leader Phone',
+      'Leader Campus',
       'Leader Year',
       'Leader Branch',
       'Status',
@@ -172,11 +173,12 @@ router.get('/export', async (_req, res, next) => {
           r.leader?.fullName,
           r.leader?.email,
           r.leader?.phone,
+          r.leader?.campus || r.campus,
           r.leader?.yearOfStudy,
           r.leader?.branch,
           r.status,
           `Phase ${r.currentPhase}`,
-          (r.members || []).map((m) => `${m.fullName} (${m.email})`).join(' | '),
+          (r.members || []).map((m) => `${m.fullName} (${m.email}, ${m.campus || r.campus})`).join(' | '),
           new Date(r.createdAt).toISOString(),
         ]
           .map(esc)

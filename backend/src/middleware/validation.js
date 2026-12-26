@@ -13,7 +13,9 @@ const memberZod = z.object({
     errorMap: () => ({ message: 'Please select gender' }),
   }),
   rollNumber: z.string().trim().max(40).optional().default(''),
-  campus: z.string().trim().max(100).optional().default(''),
+  campus: z.enum(['RGUKT Nuzvid', 'RGUKT RK Valley', 'RGUKT Ongole', 'RGUKT Srikakulam'], {
+    errorMap: () => ({ message: 'Please select campus / college name for every team member' }),
+  }),
   yearOfStudy: z
     .enum(['PUC-1', 'PUC-2', 'E1', 'E2', 'E3', 'E4', 'PG', 'Other', ''])
     .optional()

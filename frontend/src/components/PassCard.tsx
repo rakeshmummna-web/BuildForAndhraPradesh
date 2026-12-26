@@ -86,9 +86,9 @@ export function PassCard({ record }: PassCardProps) {
             </p>
             <p className="mt-1 text-[15px] font-semibold text-ink">
               {record.leader.fullName}
-              {record.leader.gender ? (
+              {record.leader.gender || record.leader.campus ? (
                 <span className="ml-2 text-[12px] font-normal text-muted">
-                  ({record.leader.gender})
+                  ({[record.leader.gender, record.leader.campus].filter(Boolean).join(' · ')})
                 </span>
               ) : null}
             </p>
@@ -134,12 +134,15 @@ export function PassCard({ record }: PassCardProps) {
 
         {record.members && record.members.length > 0 && (
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-muted">
-            {record.members.map((m, i) => (
-              <span key={`${m.fullName}-${i}`}>
-                <span className="text-ink font-medium">{m.fullName}</span>
-                {m.gender ? ` (${m.gender})` : ''}
-              </span>
-            ))}
+            {record.members.map((m, i) => {
+              const meta = [m.gender, m.campus].filter(Boolean).join(' · ');
+              return (
+                <span key={`${m.fullName}-${i}`}>
+                  <span className="text-ink font-medium">{m.fullName}</span>
+                  {meta ? ` (${meta})` : ''}
+                </span>
+              );
+            })}
           </div>
         )}
       </div>
