@@ -2,12 +2,16 @@
 node_modules/
 frontend/node_modules/
 backend/node_modules/
+launch/node_modules/
 
 # Next.js build outputs
 .next/
 frontend/.next/
 frontend/out/
 frontend/next-env.d.ts
+launch/.next/
+launch/out/
+launch/next-env.d.ts
 
 # Environment variables & secrets (NEVER commit!)
 .env
@@ -19,6 +23,9 @@ backend/.env.*
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
+launch/.env
+launch/.env.*
+!launch/.env.example
 
 # Logs & OS junk
 *.log
