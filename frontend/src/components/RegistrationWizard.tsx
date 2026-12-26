@@ -3,8 +3,17 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
-import { CAMPUS_SELECT_OPTIONS, YEAR_OPTIONS } from '@/data/eventData';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  ExternalLink,
+  Loader2,
+  MessageCircle,
+} from 'lucide-react';
+import { CAMPUS_SELECT_OPTIONS, EVENT_META, YEAR_OPTIONS } from '@/data/eventData';
 import {
   checkTeamName,
   MemberPayload,
@@ -177,6 +186,17 @@ export function RegistrationWizard() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<RegistrationRecord | null>(null);
+  const [waCopied, setWaCopied] = useState(false);
+
+  const copyWhatsappLink = async () => {
+    try {
+      await navigator.clipboard.writeText(EVENT_META.whatsappGroupUrl);
+      setWaCopied(true);
+      window.setTimeout(() => setWaCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     const needed = Math.max(0, teamSize - 1);
@@ -320,6 +340,63 @@ export function RegistrationWizard() {
             Team <strong className="text-ink">{result.teamName}</strong> is now registered. Save
             your Registration ID below.
           </p>
+        </div>
+
+        <div className="border border-brand/30 bg-brand-soft p-6 space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand text-white">
+              <MessageCircle className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
+                Important · Next Step
+              </p>
+              <h3 className="mt-0.5 text-[18px] font-semibold text-ink">
+                Join the official WhatsApp group
+              </h3>
+              <p className="mt-1.5 text-[14px] leading-[1.55] text-ink/85">
+                <strong>Note:</strong> Please join this WhatsApp channel for further
+                communication and process, and share it with the remaining team members.
+              </p>
+              <a
+                href={EVENT_META.whatsappGroupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block break-all text-[13px] font-medium text-brand underline underline-offset-2 hover:text-brand-hover"
+              >
+                {EVENT_META.whatsappGroupUrl}
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5 print:hidden">
+            <a
+              href={EVENT_META.whatsappGroupUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-brand-hover"
+            >
+              Join WhatsApp Group
+              <ExternalLink className="h-4 w-4" />
+            </a>
+            <button
+              type="button"
+              onClick={copyWhatsappLink}
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-brand/30 bg-canvas px-5 py-2.5 text-[14px] font-medium text-ink transition-colors hover:bg-subtle"
+            >
+              {waCopied ? (
+                <>
+                  <Check className="h-4 w-4 text-brand" />
+                  Link copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  Copy link to share
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         <PassCard record={result} />

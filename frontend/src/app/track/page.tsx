@@ -2,10 +2,11 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { AlertCircle, Loader2, Search } from 'lucide-react';
+import { AlertCircle, Check, Copy, ExternalLink, Loader2, MessageCircle, Search } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PassCard } from '@/components/PassCard';
+import { EVENT_META } from '@/data/eventData';
 import { lookupRegistration, RegistrationRecord } from '@/lib/api';
 import { BlurFade, WordReveal } from '@/components/motion';
 
@@ -16,6 +17,17 @@ function TrackContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [record, setRecord] = useState<RegistrationRecord | null>(null);
+  const [waCopied, setWaCopied] = useState(false);
+
+  const copyWhatsappLink = async () => {
+    try {
+      await navigator.clipboard.writeText(EVENT_META.whatsappGroupUrl);
+      setWaCopied(true);
+      window.setTimeout(() => setWaCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   const runLookup = async (val: string) => {
     const trimmed = val.trim();
@@ -98,7 +110,54 @@ function TrackContent() {
 
       {record && (
         <BlurFade immediate y={10}>
-          <PassCard record={record} />
+          <div className="space-y-6">
+            <div className="border border-brand/30 bg-brand-soft p-5 space-y-3 print:hidden">
+              <div className="flex items-start gap-3">
+                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand text-white">
+                  <MessageCircle className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
+                    Team Communication
+                  </p>
+                  <p className="mt-1 text-[14px] leading-[1.55] text-ink/85">
+                    <strong>Note:</strong> Please join this WhatsApp channel for further
+                    communication and process, and share it with the remaining team members.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <a
+                  href={EVENT_META.whatsappGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-hover"
+                >
+                  Join WhatsApp Group
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={copyWhatsappLink}
+                  className="inline-flex items-center justify-center gap-2 rounded-md border border-brand/30 bg-canvas px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-subtle"
+                >
+                  {waCopied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-brand" />
+                      Link copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy link to share
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <PassCard record={record} />
+          </div>
         </BlurFade>
       )}
     </div>

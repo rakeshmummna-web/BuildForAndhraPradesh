@@ -43,6 +43,7 @@ export const EVENT_META = {
   registrationDeadline: '28-12-2026',
   registrationDeadlineISO: '2026-12-28T23:59:59+05:30',
   resultsAnnouncementDate: '26-01-2027',
+  whatsappGroupUrl: 'https://chat.whatsapp.com/DaT1OaMsurUA1YFP4cNnXK?s=sh&p=a&iam=2',
 };
 
 export const CAMPUSES = [
