@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ConfettiCanvas from './ConfettiCanvas';
 import QuantumField from './QuantumField';
+import Snowfall from './Snowfall';
 import { LAUNCH_CONFIG, type LaunchPhase } from '@/lib/launchConfig';
 import { useLaunchAudio } from '@/lib/useLaunchAudio';
 import { useReducedMotion } from '@/lib/useReducedMotion';
@@ -144,6 +145,7 @@ export default function LaunchCeremony() {
       }}
     >
       <QuantumField intensity={counting ? 1.5 : finale ? 1.9 : 1} paused={reduced} />
+      <Snowfall intensity={counting ? 1.45 : finale ? 1.8 : 1} paused={reduced} />
       <ConfettiCanvas active={counting} fireKey={reduced ? 0 : confettiBursts} />
 
       {/* Launch flash. Bright but brief, and never shown under reduced motion. */}

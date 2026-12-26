@@ -23,7 +23,7 @@ export const EVENT_META = {
   tagline: 'To Empower/Innovate/Create For Frontier Andhra Pradesh',
   edition: 'Edition 1',
   initiative:
-    'An initiative from RGUKT AP “University Centre for Innovation and Frontier Technologies” (UCIFT)',
+    'A first initiative of RGUKT-AP “University Centre for Innovation and Frontier Technologies” (UCIFT)',
   centreShort: 'UCIFT',
   centreFull: 'University Centre for Innovation and Frontier Technologies',
   venue: 'Amaravati Quantum Valley, Medha Towers, Vijayawada',
@@ -182,7 +182,7 @@ export const PHASES: PhaseItem[] = [
     focus: 'Advanced prototype',
     evaluationDate: '25-01-2027',
     resultsDate: '26-01-2027',
-    venue: 'Common location (will be informed later)',
+    venue: 'Common location (To Be Declared)',
   },
 ];
 
@@ -235,7 +235,7 @@ export const GUIDELINES = [
   {
     index: '05',
     label: 'Evaluation Venues',
-    text: 'Evaluations till Phase-3 will be conducted in respective RGUKT campuses and Phase-4 will be conducted at a common location (will be informed later).',
+    text: 'Evaluations till Phase-3 will be conducted in respective RGUKT campuses and Phase-4 will be conducted at a Common location (To Be Declared).',
   },
 ];
 
@@ -258,7 +258,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Where will the phase evaluations take place?',
-    a: 'Evaluations till Phase-3 will be conducted in respective RGUKT campuses. Phase-4 (Grand Finale) will be conducted at a common location, which will be informed later.',
+    a: 'Evaluations till Phase-3 will be conducted in respective RGUKT campuses. Phase-4 (Grand Finale) will be conducted at a Common location (To Be Declared).',
   },
   {
     q: 'What is the last date to register?',

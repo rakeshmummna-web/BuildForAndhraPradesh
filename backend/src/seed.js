@@ -10,7 +10,7 @@ const officialEventConfig = {
     '30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh',
   edition: 'Edition 1',
   initiative:
-    'An initiative from RGUKT AP “University Centre for Innovation and Frontier Technologies” (UCIFT)',
+    'A first initiative of RGUKT-AP “University Centre for Innovation and Frontier Technologies” (UCIFT)',
   centre: 'University Centre for Innovation and Frontier Technologies (UCIFT)',
   venue: 'Amaravati Quantum Valley, Medha Towers, Vijayawada',
   university: 'Rajiv Gandhi University of Knowledge Technologies - Andhra Pradesh',
@@ -78,7 +78,7 @@ const officialEventConfig = {
       focus: 'Advanced prototype',
       evaluationDate: '25-01-2027',
       resultsDate: '26-01-2027',
-      venue: 'Common location (will be informed later)',
+      venue: 'Common location (To Be Declared)',
     },
   ],
   benefits: [
@@ -92,7 +92,7 @@ const officialEventConfig = {
     'Team size: Up to 5 students',
     'Themes: UN Sustainable Development Goals (Any real problem which needs technology solution)',
     'There will be check to find AI based content in the submitted solutions. So, avoid AI generated solutions.',
-    'Evaluations till Phase-3 will be conducted in respective RGUKT campuses and Phase-4 will be conducted at a common location (will be informed later).',
+    'Evaluations till Phase-3 will be conducted in respective RGUKT campuses and Phase-4 will be conducted at a Common location (To Be Declared).',
   ],
 };
 

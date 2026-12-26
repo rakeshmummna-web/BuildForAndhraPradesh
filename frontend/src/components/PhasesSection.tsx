@@ -21,7 +21,7 @@ export function PhasesSection() {
           <BlurFade delay={0.12}>
             <p className="mt-3 text-[15px] sm:text-[16px] leading-[1.6] text-muted">
               Evaluations through Phase-3 take place at respective RGUKT campuses. Phase-4 will be
-              conducted at a common location (to be informed later).
+              conducted at a Common location (To Be Declared).
             </p>
           </BlurFade>
         </div>

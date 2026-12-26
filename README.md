@@ -1,6 +1,6 @@
 # 30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh
 
-An initiative from **RGUKT AP “University Centre for Innovation and Frontier Technologies” (UCIFT)**, Amaravati Quantum Valley, Medha Towers, Vijayawada.
+A first initiative of **RGUKT-AP “University Centre for Innovation and Frontier Technologies” (UCIFT)**, Amaravati Quantum Valley, Medha Towers, Vijayawada.
 
 ## Tech Stack
 - **Frontend:** Next.js 15 (App Router, TypeScript), Tailwind CSS, Framer Motion (`frontend/`)
