@@ -50,7 +50,7 @@ const registrationSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1,
-      max: 3,
+      max: 5,
     },
     campus: {
       type: String,

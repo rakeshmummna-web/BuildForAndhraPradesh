@@ -33,11 +33,11 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink">
           <RguktEmblem size={36} className="shrink-0" />
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-[14.5px] sm:text-[15px] font-bold tracking-tight text-ink">
-              Build for Andhra Pradesh
+            <div className="truncate text-[14px] sm:text-[15px] font-bold tracking-tight text-ink">
+              Techno-Intellect Challenge
             </div>
-            <div className="truncate text-[10.5px] sm:text-[11px] font-medium text-muted max-w-[200px] sm:max-w-[300px] lg:max-w-[340px]">
-              RGUKT-AP · UCIFT · Edition 1
+            <div className="truncate text-[10.5px] sm:text-[11px] font-medium text-muted max-w-[205px] sm:max-w-[310px] lg:max-w-[340px]">
+              For Frontier Andhra Pradesh · RGUKT-AP
             </div>
           </div>
         </Link>
@@ -118,7 +118,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="mt-3 mb-1 flex w-full items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-[15px] font-medium text-white hover:bg-brand-hover"
               >
-                Register team (up to 3)
+                Register team (up to 5)
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>

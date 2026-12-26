@@ -1,4 +1,4 @@
-# Build for Andhra Pradesh – Edition 1 (Launch Ceremony)
+# 30 days Techno-Intellect Challenge For Frontier Andhra Pradesh (Launch Ceremony)
 
 Projector-ready launch ceremony website adapted from `qff-launch` for **RGUKT-AP / UCIFT**.
 Redirects to **`https://build-for-andhrapradesh.vercel.app`** after the 5-second countdown finale.

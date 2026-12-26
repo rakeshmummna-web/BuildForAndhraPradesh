@@ -11,9 +11,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Build for Andhra Pradesh – Edition 1 | RGUKT-AP 30-Days Challenge',
+  title:
+    '30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh | RGUKT-AP',
   description:
-    '30-Days Challenge – Build for Andhra Pradesh – Edition 1. An initiative from RGUKT-AP University Centre for Innovation and Frontier Technologies (UCIFT), Amaravati Quantum Valley, Medha Towers, Vijayawada.',
+    '30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh. An initiative from RGUKT-AP University Centre for Innovation and Frontier Technologies (UCIFT), Amaravati Quantum Valley, Medha Towers, Vijayawada.',
 };
 
 export const viewport: Viewport = {

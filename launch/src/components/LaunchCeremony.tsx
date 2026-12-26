@@ -160,7 +160,7 @@ export default function LaunchCeremony() {
       <div aria-live="assertive" role="status" className="sr-only">
         {counting ? `Launching in ${count}` : ''}
         {phase === 'finale'
-          ? `${branding.finaleLine}. Opening the Build for Andhra Pradesh website.`
+          ? `${branding.finaleLine}. Opening the 30 days Techno-Intellect Challenge website.`
           : ''}
       </div>
 
@@ -201,24 +201,31 @@ export default function LaunchCeremony() {
             {branding.institution}
           </p>
 
-          <h1 className="mt-5 font-display text-[clamp(2rem,6vw,4.6rem)] font-bold leading-[1.08] tracking-tight text-white">
-            {branding.eventLine1}
-            <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-violet-300 bg-clip-text text-transparent">
-              {branding.eventLine2}
+          <h1 className="mt-4 font-display font-bold leading-[1.16] tracking-tight text-white">
+            <span className="block text-[clamp(1.25rem,3.4vw,2.7rem)]">
+              {branding.titleLine1}
+            </span>
+            <span className="mt-1.5 block text-[clamp(0.8rem,1.5vw,1.15rem)] font-medium uppercase tracking-[0.3em] text-slate-300/85">
+              {branding.titleConnector1}
+            </span>
+            <span className="mt-1 block bg-gradient-to-r from-cyan-300 via-sky-200 to-violet-300 bg-clip-text text-[clamp(1.15rem,3.2vw,2.55rem)] text-transparent">
+              {branding.titleLine2}
+            </span>
+            <span className="mt-1.5 block text-[clamp(0.8rem,1.5vw,1.15rem)] font-medium uppercase tracking-[0.3em] text-slate-300/85">
+              {branding.titleConnector2}
+            </span>
+            <span className="mt-1 block text-[clamp(1.45rem,4.1vw,3.3rem)] text-white">
+              {branding.titleLine3}
             </span>
           </h1>
 
-          <p className="mt-4 text-[clamp(0.7rem,1.25vw,0.95rem)] font-medium uppercase tracking-[0.26em] text-sky-200/80">
-            {branding.edition}
-          </p>
-
-          <div className="mt-6 flex items-center gap-4" aria-hidden="true">
+          <div className="mt-5 flex items-center gap-4" aria-hidden="true">
             <span className="h-px w-12 bg-gradient-to-r from-transparent to-white/30 sm:w-20" />
             <span className="h-1.5 w-1.5 rotate-45 bg-cyan-300/70" />
             <span className="h-px w-12 bg-gradient-to-l from-transparent to-white/30 sm:w-20" />
           </div>
 
-          <p className="mt-6 text-[clamp(0.85rem,1.65vw,1.12rem)] font-light tracking-[0.28em] text-slate-300/90 uppercase">
+          <p className="mt-5 text-[clamp(0.8rem,1.5vw,1.05rem)] font-light tracking-[0.28em] text-slate-300/90 uppercase">
             {branding.subtitle}
           </p>
         </header>
@@ -238,7 +245,7 @@ export default function LaunchCeremony() {
               type="button"
               onClick={start}
               disabled={phase !== 'idle'}
-              aria-label="Launch the Build for Andhra Pradesh website"
+              aria-label="Launch the 30 days Techno-Intellect Challenge website"
               className="group relative cursor-pointer rounded-full border border-cyan-300/40 bg-white/[0.06] px-[clamp(2rem,5vw,3.75rem)] py-[clamp(1rem,2.2vw,1.5rem)] font-display text-[clamp(0.95rem,2.1vw,1.4rem)] font-semibold tracking-[0.14em] text-white shadow-[0_0_50px_-12px_rgba(34,211,238,0.55)] outline-none backdrop-blur-md transition-all duration-300 hover:border-cyan-200/80 hover:bg-white/[0.12] hover:shadow-[0_0_70px_-8px_rgba(34,211,238,0.75)] focus-visible:ring-4 focus-visible:ring-cyan-300/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070f] active:scale-[0.98] disabled:cursor-not-allowed motion-safe:hover:-translate-y-0.5"
             >
               {/* Slow halo, so the button reads as live on a projector. */}

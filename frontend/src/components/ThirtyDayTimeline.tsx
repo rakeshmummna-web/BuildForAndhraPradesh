@@ -13,8 +13,8 @@ interface RoadmapStep {
 }
 
 const ALL_STEPS: RoadmapStep[] = [
-  { date: '26-12-2026', title: 'Challenge Launch', subtitle: 'Build for Andhra Pradesh – Edition 1', color: '#354F5E' },
-  { date: '28-12-2026', title: 'Last Date for Registration', subtitle: 'Teams of up to 3 students', color: '#199AD6' },
+  { date: '26-12-2026', title: 'Challenge Launch', subtitle: 'Techno-Intellect Challenge · Frontier AP', color: '#354F5E' },
+  { date: '28-12-2026', title: 'Last Date for Registration', subtitle: 'Teams of up to 5 students', color: '#199AD6' },
   { date: '02-01-2027', title: 'Phase-1 Submissions', subtitle: 'Real-time problem identification', color: '#1E3A4C' },
   { date: '03-01-2027', title: 'Phase-1 Results', subtitle: 'Shortlist for Quarter-Finals', color: '#199AD6' },
   { date: '19-01-2027', title: 'Phase-2 Evaluation', subtitle: 'Quarter-Finals · Concept of solution', color: '#EB711D' },
@@ -150,11 +150,11 @@ export function ThirtyDayTimeline() {
             {/* Row 1 captions */}
             <div style={{ left: '16.7%', width: '21.6%', top: '18.2%' }} className="absolute text-center px-1">
               <div className="text-[14px] font-bold text-ink leading-tight">Challenge Launch</div>
-              <div className="mt-0.5 text-[12px] font-medium text-muted leading-tight">Build for Andhra Pradesh – Edition 1</div>
+              <div className="mt-0.5 text-[12px] font-medium text-muted leading-tight">Techno-Intellect Challenge · Frontier AP</div>
             </div>
             <div style={{ left: '36.2%', width: '21.6%', top: '18.2%' }} className="absolute text-center px-1">
               <div className="text-[14px] font-bold text-[#199AD6] leading-tight">Last Date for Registration</div>
-              <div className="mt-0.5 text-[12px] font-medium text-muted leading-tight">Teams of up to 3 students</div>
+              <div className="mt-0.5 text-[12px] font-medium text-muted leading-tight">Teams of up to 5 students</div>
             </div>
             <div style={{ left: '55.6%', width: '21.6%', top: '18.2%' }} className="absolute text-center px-1">
               <div className="text-[14px] font-bold text-ink leading-tight">Phase-1 Submissions</div>

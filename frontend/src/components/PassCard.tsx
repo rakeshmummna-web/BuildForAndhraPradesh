@@ -32,8 +32,11 @@ export function PassCard({ record }: PassCardProps) {
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
               Team Registration Pass
             </p>
-            <h3 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-ink">
-              Build for Andhra Pradesh – Edition 1
+            <h3 className="text-[16px] sm:text-[18px] font-bold tracking-tight text-ink leading-snug">
+              30 days Techno-Intellect Challenge
+              <span className="block text-[13px] font-semibold text-brand">
+                To Empower/Innovate/Create For Frontier Andhra Pradesh
+              </span>
             </h3>
           </div>
         </div>

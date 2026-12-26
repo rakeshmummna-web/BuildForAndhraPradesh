@@ -1,4 +1,4 @@
-# 30-Days Challenge – Build for Andhra Pradesh – Edition 1
+# 30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh
 
 An initiative from **RGUKT AP “University Centre for Innovation and Frontier Technologies” (UCIFT)**, Amaravati Quantum Valley, Medha Towers, Vijayawada.
 
@@ -25,7 +25,7 @@ Verify `.env` and `.env.local` are ignored (protected by root `.gitignore`):
 git init
 git add .
 git status   # Confirm backend/.env and frontend/.env.local are NOT listed
-git commit -m "Initial production release: Build for Andhra Pradesh Edition 1"
+git commit -m "Initial production release: Techno-Intellect Challenge Frontier AP"
 git branch -M main
 git remote add origin https://github.com/<your-username>/<your-repo>.git
 git push -u origin main
@@ -74,6 +74,6 @@ npm run dev
 ```
 
 ## Notes
-- Only **RGUKT-AP** students can register (**1 to 3 students** per team).
+- Only **RGUKT-AP** students can register (**1 to 5 students** per team).
 - Pass IDs follow the format `BFAP-E1-XXXXA`.
 - Check [`backend/src/routes/admin.js`](backend/src/routes/admin.js) if you ever want to export registrations as CSV using your `x-admin-key` header.

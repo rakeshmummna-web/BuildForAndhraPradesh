@@ -87,7 +87,7 @@ router.post('/', async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Team registered successfully for Build for Andhra Pradesh – Edition 1!',
+      message: 'Team registered successfully for the 30 days Techno-Intellect Challenge!',
       data: {
         registrationId: record.registrationId,
         teamName: record.teamName,

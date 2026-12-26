@@ -16,8 +16,11 @@ export interface TimelineRow {
 }
 
 export const EVENT_META = {
-  name: 'Build for Andhra Pradesh',
-  challengeTitle: '30-DAYS CHALLENGE – BUILD FOR ANDHRA PRADESH – Edition 1',
+  name: '30 days Techno-Intellect Challenge',
+  challengeTitle:
+    '30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh',
+  shortTitle: 'Techno-Intellect Challenge',
+  tagline: 'To Empower/Innovate/Create For Frontier Andhra Pradesh',
   edition: 'Edition 1',
   initiative:
     'An initiative from RGUKT AP “University Centre for Innovation and Frontier Technologies” (UCIFT)',
@@ -32,7 +35,7 @@ export const EVENT_META = {
     'Established by the Govt. of Andhra Pradesh and recognized as per Section 2(f), 12(B) of UGC Act, 1956',
   durationDays: 30,
   teamSizeMin: 1,
-  teamSizeMax: 3,
+  teamSizeMax: 5,
   eligibility: 'Students of RGUKT-AP',
   themeHeadline: 'UN Sustainable Development Goals',
   themeDetail: 'Any real problem which needs technology solution',
@@ -112,7 +115,8 @@ export const SDG_SELECT_OPTIONS = [
 
 export const TIMELINE_ROWS: TimelineRow[] = [
   {
-    activity: 'Launch of 30-Day Challenge “Build for Andhra Pradesh” Edition-1',
+    activity:
+      'Launch of 30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh',
     date: '26-12-2026',
     groupStart: true,
   },
@@ -203,7 +207,7 @@ export const BENEFITS = [
     tier: 'State Level Access',
     title: 'Direct Entry to Edition 2 Semi-Finals',
     description:
-      'Direct entry for semifinals of State Level Hackathon “Build for Andhra Pradesh – Edition 2”.',
+      'Direct entry for semifinals of State Level Hackathon “30 days Techno-Intellect Challenge For Frontier Andhra Pradesh – Edition 2”.',
   },
 ];
 
@@ -216,7 +220,7 @@ export const GUIDELINES = [
   {
     index: '02',
     label: 'Team Size',
-    text: 'Up to 3 students.',
+    text: 'Up to 5 students.',
   },
   {
     index: '03',
@@ -242,7 +246,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What is the maximum team size?',
-    a: 'Up to 3 students per team (solo, pair, or 3-member teams).',
+    a: 'Up to 5 students per team (1 to 5 members).',
   },
   {
     q: 'What are the hackathon themes?',

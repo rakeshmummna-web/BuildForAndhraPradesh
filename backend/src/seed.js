@@ -5,8 +5,9 @@ const EventConfig = require('./models/EventConfig');
 
 const officialEventConfig = {
   slug: 'build-for-andhra-pradesh-e1',
-  name: 'Build for Andhra Pradesh',
-  challengeTitle: '30-DAYS CHALLENGE – BUILD FOR ANDHRA PRADESH – Edition 1',
+  name: '30 days Techno-Intellect Challenge',
+  challengeTitle:
+    '30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh',
   edition: 'Edition 1',
   initiative:
     'An initiative from RGUKT AP “University Centre for Innovation and Frontier Technologies” (UCIFT)',
@@ -17,7 +18,7 @@ const officialEventConfig = {
   universityWebsite: 'https://www.rgukt.in',
   durationDays: 30,
   teamSizeMin: 1,
-  teamSizeMax: 3,
+  teamSizeMax: 5,
   launchDate: '26-12-2026',
   registrationDeadline: '28-12-2026',
   registrationDeadlineISO: '2026-12-28T23:59:59+05:30',
@@ -28,7 +29,8 @@ const officialEventConfig = {
   updatedBy: 'official-document',
   timeline: [
     {
-      activity: 'Launch of 30-Day Challenge “Build for Andhra Pradesh” Edition-1',
+      activity:
+        'Launch of 30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh',
       date: '26-12-2026',
     },
     { activity: 'Last date for registration', date: '28-12-2026' },
@@ -83,11 +85,11 @@ const officialEventConfig = {
     'e-certificate of excellence for Top-20 teams from the University',
     'Mentorship from RGUKT Alumni for Top-10 teams for product development',
     'Incubation support and space for Top-5 teams at UCIFT, AQV, Medha towers, Vijayawada',
-    'Direct entry for semifinals of State Level Hackathon “Build for Andhra Pradesh – Edition 2”.',
+    'Direct entry for semifinals of State Level Hackathon “30 days Techno-Intellect Challenge For Frontier Andhra Pradesh – Edition 2”.',
   ],
   guidelines: [
     'Eligibility: Students of RGUKT-AP',
-    'Team size: Up to 3 students',
+    'Team size: Up to 5 students',
     'Themes: UN Sustainable Development Goals (Any real problem which needs technology solution)',
     'There will be check to find AI based content in the submitted solutions. So, avoid AI generated solutions.',
     'Evaluations till Phase-3 will be conducted in respective RGUKT campuses and Phase-4 will be conducted at a common location (will be informed later).',

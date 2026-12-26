@@ -1,7 +1,7 @@
 {
   "name": "build-for-andhra-pradesh-backend",
   "version": "1.0.0",
-  "description": "Node.js + Express + MongoDB backend for 30-Days Challenge – Build for Andhra Pradesh – Edition 1 (RGUKT-AP / UCIFT)",
+  "description": "Node.js + Express + MongoDB backend for 30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh (RGUKT-AP / UCIFT)",
   "main": "src/server.js",
   "engines": {
     "node": ">=20.0.0"

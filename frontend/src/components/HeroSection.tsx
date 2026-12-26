@@ -46,8 +46,20 @@ export function HeroSection() {
               </p>
             </BlurFade>
 
-            <h1 className="mt-2.5 text-[38px] sm:text-[54px] lg:text-[62px] font-bold leading-[1.04] tracking-[-0.035em] text-ink">
-              <WordReveal text="Build for Andhra Pradesh" immediate delay={0.06} stagger={0.06} />
+            <h1 className="mt-2.5 text-[28px] sm:text-[38px] lg:text-[42px] font-bold leading-[1.16] tracking-[-0.03em] text-ink">
+              <WordReveal text="30 days Techno-Intellect Challenge" immediate delay={0.05} stagger={0.045} />
+              <span className="mt-1 block text-[17px] sm:text-[21px] font-semibold text-muted">
+                To
+              </span>
+              <span className="block text-[24px] sm:text-[32px] lg:text-[36px] font-bold text-brand">
+                Empower / Innovate / Create
+              </span>
+              <span className="mt-0.5 block text-[17px] sm:text-[21px] font-semibold text-muted">
+                For
+              </span>
+              <span className="block text-[28px] sm:text-[38px] lg:text-[44px] font-bold text-ink">
+                Frontier Andhra Pradesh
+              </span>
             </h1>
 
             <BlurFade immediate delay={0.18} y={10}>
@@ -133,7 +145,7 @@ export function HeroSection() {
                 Team size
               </div>
               <div className="mt-0.5 text-[20px] sm:text-[23px] font-semibold tracking-tight text-ink tabular-nums">
-                Up to 3 Students
+                Up to 5 Students
               </div>
               <div className="mt-0.5 text-[12px] text-muted">
                 {EVENT_META.eligibility}

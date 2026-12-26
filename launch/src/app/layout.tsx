@@ -16,9 +16,10 @@ const orbitron = Orbitron({
 });
 
 export const metadata: Metadata = {
-  title: 'Build for Andhra Pradesh – Edition 1 | Official Website Launch',
+  title:
+    '30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh | Official Launch',
   description:
-    'The official website launch ceremony for the 30-Days Challenge – Build for Andhra Pradesh – Edition 1, an initiative from RGUKT-AP UCIFT, Amaravati Quantum Valley, Medha Towers, Vijayawada.',
+    'The official website launch ceremony for the 30 days Techno-Intellect Challenge To Empower/Innovate/Create For Frontier Andhra Pradesh, an initiative from RGUKT-AP UCIFT, Amaravati Quantum Valley, Medha Towers, Vijayawada.',
 };
 
 export const viewport: Viewport = {

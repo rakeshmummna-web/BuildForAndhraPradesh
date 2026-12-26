@@ -393,14 +393,14 @@ export function RegistrationWizard() {
                 <div className="pb-4 border-b border-line">
                   <h2 className="text-[22px] font-semibold text-ink">Team registration</h2>
                   <p className="mt-1 text-[14px] text-muted">
-                    Eligible for students of RGUKT-AP. Up to 3 students per team.
+                    Eligible for students of RGUKT-AP. Up to 5 students per team.
                   </p>
                 </div>
 
                 <div>
-                  <label className={labelCls}>Team size (up to 3 students) *</label>
-                  <div className="grid grid-cols-3 border border-line divide-x divide-line">
-                    {[1, 2, 3].map((n) => (
+                  <label className={labelCls}>Team size (up to 5 students) *</label>
+                  <div className="grid grid-cols-5 border border-line divide-x divide-line">
+                    {[1, 2, 3, 4, 5].map((n) => (
                       <button
                         key={n}
                         type="button"
@@ -555,7 +555,7 @@ export function RegistrationWizard() {
                     className="mt-1 h-4 w-4 accent-[#1D4ED8]"
                   />
                   <span className="text-[14px] leading-[1.55] text-muted">
-                    I confirm that all team members are students of RGUKT-AP (up to 3 students),
+                    I confirm that all team members are students of RGUKT-AP (up to 5 students),
                     our details are accurate, and we agree to follow the official challenge
                     guidelines.
                   </span>

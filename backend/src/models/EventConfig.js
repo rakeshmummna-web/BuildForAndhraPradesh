@@ -35,7 +35,7 @@ const eventConfigSchema = new mongoose.Schema(
     universityWebsite: { type: String, required: true },
     durationDays: { type: Number, default: 30 },
     teamSizeMin: { type: Number, default: 1 },
-    teamSizeMax: { type: Number, default: 3 },
+    teamSizeMax: { type: Number, default: 5 },
     launchDate: { type: String, default: '26-12-2026' },
     registrationDeadline: { type: String, default: '28-12-2026' },
     registrationDeadlineISO: { type: String, default: '2026-12-28T23:59:59+05:30' },

@@ -99,7 +99,7 @@ async function start() {
     console.warn('[Server] Starting API without active MongoDB connection. Check MONGODB_URI.');
   }
   server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[API] Build for Andhra Pradesh (Edition 1) backend running on port ${PORT}`);
+    console.log(`[API] Techno-Intellect Challenge For Frontier AP backend running on port ${PORT}`);
   });
 }
 

@@ -23,9 +23,12 @@ export const LAUNCH_CONFIG = {
   transitionMs: 900,
 
   branding: {
-    eventLine1: 'Build for',
-    eventLine2: 'Andhra Pradesh',
-    edition: '30-Days Challenge · Edition 1',
+    titleLine1: '30 days Techno-Intellect Challenge',
+    titleConnector1: 'To',
+    titleLine2: 'Empower/Innovate/Create',
+    titleConnector2: 'For',
+    titleLine3: 'Frontier Andhra Pradesh',
+    edition: 'Edition 1',
     institution: 'RGUKT – AP · UCIFT',
     universityFull: 'Rajiv Gandhi University of Knowledge Technologies - Andhra Pradesh',
     centre: 'University Centre for Innovation and Frontier Technologies (UCIFT)',
