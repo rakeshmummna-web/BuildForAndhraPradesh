@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { EVENT_META } from '@/data/eventData';
-import { BlurFade, CountUp, WordReveal } from './motion';
+import { BlurFade, CountUp } from './motion';
 
 function useCountdown(targetISO: string) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, mins: 0, closed: false });
@@ -46,21 +46,25 @@ export function HeroSection() {
               </p>
             </BlurFade>
 
-            <h1 className="mt-2.5 text-[28px] sm:text-[38px] lg:text-[42px] font-bold leading-[1.16] tracking-[-0.03em] text-ink">
-              <WordReveal text="30 days Techno-Intellect Challenge" immediate delay={0.05} stagger={0.045} />
-              <span className="mt-1 block text-[17px] sm:text-[21px] font-semibold text-muted">
-                To
-              </span>
-              <span className="block text-[24px] sm:text-[32px] lg:text-[36px] font-bold text-brand">
-                Empower / Innovate / Create
-              </span>
-              <span className="mt-0.5 block text-[17px] sm:text-[21px] font-semibold text-muted">
-                For
-              </span>
-              <span className="block text-[28px] sm:text-[38px] lg:text-[44px] font-bold text-ink">
-                Frontier Andhra Pradesh
-              </span>
-            </h1>
+            <BlurFade immediate delay={0.05} y={10}>
+              <h1 className="mt-2.5 font-bold leading-[1.16] tracking-[-0.03em] text-ink">
+                <span className="block whitespace-nowrap text-[clamp(1.08rem,4.8vw,2rem)] sm:text-[31px] lg:text-[33px] xl:text-[37px]">
+                  30 days Techno-Intellect Challenge
+                </span>
+                <span className="mt-1 block text-[16px] sm:text-[20px] font-semibold text-muted">
+                  To
+                </span>
+                <span className="block whitespace-nowrap text-[clamp(1.15rem,4.8vw,1.95rem)] sm:text-[29px] lg:text-[31px] xl:text-[34px] font-bold text-brand">
+                  Empower / Innovate / Create
+                </span>
+                <span className="mt-0.5 block text-[16px] sm:text-[20px] font-semibold text-muted">
+                  For
+                </span>
+                <span className="block whitespace-nowrap text-[clamp(1.3rem,5.4vw,2.25rem)] sm:text-[35px] lg:text-[38px] xl:text-[42px] font-bold text-ink">
+                  Frontier Andhra Pradesh
+                </span>
+              </h1>
+            </BlurFade>
 
             <BlurFade immediate delay={0.18} y={10}>
               <p className="mt-3 text-[16.5px] sm:text-[19px] font-medium leading-[1.45] text-ink">

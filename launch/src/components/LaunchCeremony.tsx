@@ -204,7 +204,7 @@ export default function LaunchCeremony() {
           </p>
 
           <h1 className="mt-4 font-display font-bold leading-[1.16] tracking-tight text-white">
-            <span className="block text-[clamp(1.25rem,3.4vw,2.7rem)]">
+            <span className="block whitespace-nowrap text-[clamp(0.95rem,3.3vw,2.55rem)]">
               {branding.titleLine1}
             </span>
             <span className="mt-1.5 block text-[clamp(0.8rem,1.5vw,1.15rem)] font-medium uppercase tracking-[0.3em] text-slate-300/85">
