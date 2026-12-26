@@ -118,7 +118,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="mt-3 mb-1 flex w-full items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-[15px] font-medium text-white hover:bg-brand-hover"
               >
-                Register team (up to 5)
+                Register team (3–5)
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>

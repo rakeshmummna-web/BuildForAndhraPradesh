@@ -101,7 +101,7 @@ export function PassCard({ record }: PassCardProps) {
                 Team Size
               </p>
               <p className="mt-1 text-[15px] font-semibold text-ink tabular-nums">
-                {record.teamSize} {record.teamSize === 1 ? 'Solo' : 'Members'}
+                {record.teamSize} Members
               </p>
             </div>
             <div>

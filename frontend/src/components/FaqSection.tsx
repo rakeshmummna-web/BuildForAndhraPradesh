@@ -76,7 +76,7 @@ export function FaqSection() {
                 Register before {EVENT_META.registrationDeadline}
               </h3>
               <p className="mt-1.5 text-[14.5px] text-muted">
-                Open to students of RGUKT-AP. Teams of up to 5 students.
+                Open to students of RGUKT-AP. Teams of 3 to 5 students.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">

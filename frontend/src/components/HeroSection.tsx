@@ -145,7 +145,7 @@ export function HeroSection() {
                 Team size
               </div>
               <div className="mt-0.5 text-[20px] sm:text-[23px] font-semibold tracking-tight text-ink tabular-nums">
-                Up to 5 Students
+                3 – 5 Students
               </div>
               <div className="mt-0.5 text-[12px] text-muted">
                 {EVENT_META.eligibility}

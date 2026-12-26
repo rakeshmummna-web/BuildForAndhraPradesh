@@ -17,7 +17,7 @@ const officialEventConfig = {
   universityShort: 'RGUKT – AP',
   universityWebsite: 'https://www.rgukt.in',
   durationDays: 30,
-  teamSizeMin: 1,
+  teamSizeMin: 3,
   teamSizeMax: 5,
   launchDate: '26-12-2026',
   registrationDeadline: '28-12-2026',
@@ -89,7 +89,7 @@ const officialEventConfig = {
   ],
   guidelines: [
     'Eligibility: Students of RGUKT-AP',
-    'Team size: Up to 5 students',
+    'Team size: 3 to 5 students (no solo or 2-member teams)',
     'Themes: UN Sustainable Development Goals (Any real problem which needs technology solution)',
     'There will be check to find AI based content in the submitted solutions. So, avoid AI generated solutions.',
     'Evaluations till Phase-3 will be conducted in respective RGUKT campuses and Phase-4 will be conducted at a Common location (To Be Declared).',

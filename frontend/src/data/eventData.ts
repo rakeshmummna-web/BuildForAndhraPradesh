@@ -34,7 +34,7 @@ export const EVENT_META = {
   universityAct:
     'Established by the Govt. of Andhra Pradesh and recognized as per Section 2(f), 12(B) of UGC Act, 1956',
   durationDays: 30,
-  teamSizeMin: 1,
+  teamSizeMin: 3,
   teamSizeMax: 5,
   eligibility: 'Students of RGUKT-AP',
   themeHeadline: 'UN Sustainable Development Goals',
@@ -220,7 +220,7 @@ export const GUIDELINES = [
   {
     index: '02',
     label: 'Team Size',
-    text: 'Up to 5 students.',
+    text: '3 to 5 students per team (no solo or 2-member teams).',
   },
   {
     index: '03',
@@ -246,7 +246,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What is the maximum team size?',
-    a: 'Up to 5 students per team (1 to 5 members).',
+    a: '3 to 5 students per team. Solo (1) and 2-member teams are not accepted.',
   },
   {
     q: 'What are the hackathon themes?',

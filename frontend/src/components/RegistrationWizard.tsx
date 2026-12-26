@@ -164,11 +164,14 @@ export function RegistrationWizard() {
   const [step, setStep] = useState(1);
   const [teamName, setTeamName] = useState('');
   const [teamNameStatus, setTeamNameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
-  const [teamSize, setTeamSize] = useState(2);
+  const [teamSize, setTeamSize] = useState(3);
   const [campus, setCampus] = useState<string>(CAMPUS_SELECT_OPTIONS[0]);
 
   const [leader, setLeader] = useState<MemberPayload>(EMPTY_PARTICIPANT('Team Lead'));
-  const [members, setMembers] = useState<MemberPayload[]>([EMPTY_PARTICIPANT('Member')]);
+  const [members, setMembers] = useState<MemberPayload[]>([
+    EMPTY_PARTICIPANT('Member'),
+    EMPTY_PARTICIPANT('Member'),
+  ]);
   const [agreedToRules, setAgreedToRules] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
@@ -228,9 +231,9 @@ export function RegistrationWizard() {
       if (teamNameStatus === 'taken') return 'That team name is already taken. Choose another one.';
     }
     if (s === 2) {
-      return validateParticipant(leader, teamSize === 1 ? 'your' : 'the team leader');
+      return validateParticipant(leader, 'the team leader');
     }
-    if (s === 3 && teamSize > 1) {
+    if (s === 3) {
       const seen = new Set<string>([leader.email.trim().toLowerCase()]);
       for (let i = 0; i < members.length; i += 1) {
         const msg = validateParticipant(members[i], `Member ${i + 2}`);
@@ -255,20 +258,12 @@ export function RegistrationWizard() {
       return;
     }
     setError(null);
-    if (step === 2 && teamSize === 1) {
-      setStep(4);
-    } else {
-      setStep((s) => Math.min(4, s + 1));
-    }
+    setStep((s) => Math.min(4, s + 1));
   };
 
   const goBack = () => {
     setError(null);
-    if (step === 4 && teamSize === 1) {
-      setStep(2);
-    } else {
-      setStep((s) => Math.max(1, s - 1));
-    }
+    setStep((s) => Math.max(1, s - 1));
   };
 
   const handleSubmit = async () => {
@@ -353,18 +348,17 @@ export function RegistrationWizard() {
       {/* Step indicator */}
       <div className="mb-6 grid grid-cols-4 border border-line bg-canvas divide-x divide-line">
         {STEPS.map((s) => {
-          const isSkipped = teamSize === 1 && s.id === 3;
           const isActive = step === s.id;
-          const isDone = step > s.id || (isSkipped && step === 4);
+          const isDone = step > s.id;
           return (
             <div
               key={s.id}
               className={`px-3 py-2.5 text-left sm:px-4 transition-colors ${
                 isActive ? 'bg-brand-soft border-b-2 border-b-brand' : isDone ? 'bg-surface' : ''
-              } ${isSkipped ? 'opacity-45' : ''}`}
+              }`}
             >
               <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted tabular-nums">
-                {isSkipped ? 'Skip' : `Step ${s.id}`}
+                Step {s.id}
               </div>
               <div
                 className={`mt-0.5 truncate text-[13px] font-semibold ${
@@ -393,14 +387,14 @@ export function RegistrationWizard() {
                 <div className="pb-4 border-b border-line">
                   <h2 className="text-[22px] font-semibold text-ink">Team registration</h2>
                   <p className="mt-1 text-[14px] text-muted">
-                    Eligible for students of RGUKT-AP. Up to 5 students per team.
+                    Eligible for students of RGUKT-AP. Teams must have 3 to 5 students (solo and 2-member teams are not accepted).
                   </p>
                 </div>
 
                 <div>
-                  <label className={labelCls}>Team size (up to 5 students) *</label>
-                  <div className="grid grid-cols-5 border border-line divide-x divide-line">
-                    {[1, 2, 3, 4, 5].map((n) => (
+                  <label className={labelCls}>Team size (3 to 5 students) *</label>
+                  <div className="grid grid-cols-3 border border-line divide-x divide-line">
+                    {[3, 4, 5].map((n) => (
                       <button
                         key={n}
                         type="button"
@@ -412,9 +406,7 @@ export function RegistrationWizard() {
                         }`}
                       >
                         <div className="text-[18px] font-bold tabular-nums">{n}</div>
-                        <div className="text-[11px] font-medium opacity-80">
-                          {n === 1 ? 'Solo' : 'Students'}
-                        </div>
+                        <div className="text-[11px] font-medium opacity-80">Students</div>
                       </button>
                     ))}
                   </div>
@@ -470,7 +462,7 @@ export function RegistrationWizard() {
               <div className="space-y-5">
                 <div className="pb-4 border-b border-line">
                   <h2 className="text-[22px] font-semibold text-ink">
-                    {teamSize === 1 ? 'Participant details' : 'Team leader details'}
+                    Team leader details
                   </h2>
                   <p className="mt-1 text-[14px] text-muted">
                     Enter your basic details below. Phase updates will be linked to this email.
@@ -522,7 +514,7 @@ export function RegistrationWizard() {
                   <div className="p-4 sm:p-5">
                     <div className="text-[19px] font-semibold text-ink">{teamName}</div>
                     <div className="text-[14px] text-muted">
-                      {campus} · {teamSize} {teamSize === 1 ? 'Solo' : 'Students'}
+                      {campus} · {teamSize} Students
                     </div>
                   </div>
 
@@ -555,7 +547,7 @@ export function RegistrationWizard() {
                     className="mt-1 h-4 w-4 accent-[#1D4ED8]"
                   />
                   <span className="text-[14px] leading-[1.55] text-muted">
-                    I confirm that all team members are students of RGUKT-AP (up to 5 students),
+                    I confirm that all team members are students of RGUKT-AP (3 to 5 students),
                     our details are accurate, and we agree to follow the official challenge
                     guidelines.
                   </span>

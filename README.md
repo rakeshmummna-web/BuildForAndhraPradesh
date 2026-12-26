@@ -74,6 +74,6 @@ npm run dev
 ```
 
 ## Notes
-- Only **RGUKT-AP** students can register (**1 to 5 students** per team).
+- Only **RGUKT-AP** students can register (**3 to 5 students** per team; solo and 2-member teams are not accepted).
 - Pass IDs follow the format `BFAP-E1-XXXXA`.
 - Check [`backend/src/routes/admin.js`](backend/src/routes/admin.js) if you ever want to export registrations as CSV using your `x-admin-key` header.

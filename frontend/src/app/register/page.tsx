@@ -15,7 +15,7 @@ export default function RegisterPage() {
           <div className="max-w-2xl mx-auto mb-7">
             <BlurFade immediate y={8}>
               <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand">
-                RGUKT-AP Students · Up to 5 Students · Last Date: 28-12-2026
+                RGUKT-AP Students · 3–5 Students · Last Date: 28-12-2026
               </p>
             </BlurFade>
             <h1 className="mt-2 text-[32px] sm:text-[42px] font-bold tracking-[-0.03em] text-ink">

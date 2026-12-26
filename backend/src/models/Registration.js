@@ -49,7 +49,7 @@ const registrationSchema = new mongoose.Schema(
     teamSize: {
       type: Number,
       required: true,
-      min: 1,
+      min: 3,
       max: 5,
     },
     campus: {
