@@ -98,13 +98,14 @@ export async function lookupRegistration(query: string) {
 
 export async function fetchAdminRegistrations(
   adminKey: string,
-  params: { campus?: string; status?: string; teamSize?: string; search?: string } = {}
+  params: { campus?: string; status?: string; teamSize?: string; search?: string; limit?: number } = {}
 ) {
   const sp = new URLSearchParams();
   if (params.campus) sp.set('campus', params.campus);
   if (params.status) sp.set('status', params.status);
   if (params.teamSize) sp.set('teamSize', params.teamSize);
   if (params.search) sp.set('search', params.search);
+  sp.set('limit', String(params.limit ?? 200));
 
   const res = await fetch(`${API_BASE}/admin/registrations?${sp.toString()}`, {
     headers: { 'x-admin-key': adminKey },
