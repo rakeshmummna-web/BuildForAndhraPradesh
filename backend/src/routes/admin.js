@@ -95,7 +95,7 @@ router.get('/registrations', async (req, res, next) => {
   }
 });
 
-// PATCH /api/admin/registrations/:id - Update team status / phase / notes
+// PATCH /api/admin/registrations/:id - Update team status / phase / notes / roster details
 router.patch('/registrations/:id', async (req, res, next) => {
   try {
     const parsed = updateStatusZod.safeParse(req.body);
@@ -106,17 +106,105 @@ router.patch('/registrations/:id', async (req, res, next) => {
       });
     }
 
-    const updated = await Registration.findByIdAndUpdate(
-      req.params.id,
-      { $set: parsed.data },
-      { new: true, runValidators: true }
-    ).lean();
-
-    if (!updated) {
+    const doc = await Registration.findById(req.params.id);
+    if (!doc) {
       return res.status(404).json({ success: false, message: 'Registration not found' });
     }
 
-    return res.json({ success: true, data: updated });
+    const data = parsed.data;
+
+    if (data.teamName !== undefined) {
+      const normalized = data.teamName.toLowerCase().trim();
+      const clash = await Registration.findOne({
+        _id: { $ne: doc._id },
+        teamNameNormalized: normalized,
+      }).lean();
+      if (clash) {
+        return res.status(409).json({
+          success: false,
+          message: `Team "${data.teamName}" is already registered.`,
+        });
+      }
+      doc.teamName = data.teamName;
+      doc.teamNameNormalized = normalized;
+    }
+
+    if (data.campus !== undefined) {
+      doc.campus = data.campus;
+      doc.institutionName = data.campus;
+    }
+
+    if (data.status !== undefined) doc.status = data.status;
+    if (data.currentPhase !== undefined) doc.currentPhase = data.currentPhase;
+    if (data.notes !== undefined) doc.notes = data.notes;
+
+    const nextLeader = data.leader
+      ? {
+          ...data.leader,
+          email: data.leader.email.toLowerCase().trim(),
+          role: data.leader.role || 'Team Lead',
+        }
+      : doc.leader.toObject
+        ? doc.leader.toObject()
+        : doc.leader;
+
+    const nextMembers = data.members
+      ? data.members.map((m) => ({
+          ...m,
+          email: m.email.toLowerCase().trim(),
+          role: m.role || 'Member',
+        }))
+      : doc.members.map((m) => (m.toObject ? m.toObject() : m));
+
+    const nextTeamSize = data.teamSize !== undefined ? data.teamSize : doc.teamSize;
+
+    if (data.teamSize !== undefined || data.members !== undefined || data.leader !== undefined) {
+      if (nextMembers.length !== nextTeamSize - 1) {
+        return res.status(400).json({
+          success: false,
+          message: `Expected ${nextTeamSize - 1} additional member(s) for team size ${nextTeamSize}.`,
+        });
+      }
+
+      const allEmails = [
+        nextLeader.email.toLowerCase().trim(),
+        ...nextMembers.map((m) => m.email.toLowerCase().trim()),
+      ];
+      if (new Set(allEmails).size !== allEmails.length) {
+        return res.status(400).json({
+          success: false,
+          message: 'Each team member must have a unique email address.',
+        });
+      }
+
+      const existingConflict = await Registration.findOne({
+        _id: { $ne: doc._id },
+        status: { $ne: 'Withdrawn' },
+        $or: [{ 'leader.email': { $in: allEmails } }, { 'members.email': { $in: allEmails } }],
+      }).lean();
+
+      if (existingConflict) {
+        const conflictEmails = [
+          existingConflict.leader?.email,
+          ...(existingConflict.members || []).map((m) => m.email),
+        ]
+          .filter(Boolean)
+          .map((e) => e.toLowerCase());
+        const hit = allEmails.find((e) => conflictEmails.includes(e));
+        return res.status(409).json({
+          success: false,
+          message: `The email ${hit || 'entered'} is already registered under team "${existingConflict.teamName}" (${existingConflict.registrationId}).`,
+        });
+      }
+
+      doc.teamSize = nextTeamSize;
+      doc.leader = nextLeader;
+      doc.members = nextMembers;
+    }
+
+    await doc.save();
+
+    return res.json({ success: true, data: doc.toObject() });
   } catch (err) {
     return next(err);
   }

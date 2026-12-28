@@ -9,13 +9,16 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Pencil,
+  Plus,
   RefreshCw,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CAMPUS_SELECT_OPTIONS } from '@/data/eventData';
+import { CAMPUS_SELECT_OPTIONS, YEAR_OPTIONS } from '@/data/eventData';
 import {
   deleteAdminRegistration,
   fetchAdminRegistrations,
@@ -38,6 +41,157 @@ const STATUS_OPTIONS = [
 ] as const;
 
 const PHASE_OPTIONS = [1, 2, 3, 4] as const;
+const GENDER_OPTIONS = ['Male', 'Female', 'Other'] as const;
+
+const EMPTY_MEMBER = (defaultCampus = ''): MemberPayload => ({
+  fullName: '',
+  email: '',
+  phone: '',
+  gender: '',
+  campus: defaultCampus,
+  rollNumber: '',
+  yearOfStudy: 'E3',
+  branch: '',
+  role: 'Member',
+});
+
+const editInputCls =
+  'w-full rounded-md border border-line bg-canvas px-3 py-2 text-[13px] text-ink placeholder:text-muted/70 outline-none focus:border-brand';
+const editLabelCls = 'block text-[11.5px] font-medium text-muted mb-1';
+
+function EditableParticipantFields({
+  idPrefix,
+  data,
+  onChange,
+}: {
+  idPrefix: string;
+  data: MemberPayload;
+  onChange: (field: keyof MemberPayload, value: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-name`}>
+          Full name *
+        </label>
+        <input
+          id={`${idPrefix}-name`}
+          type="text"
+          value={data.fullName}
+          onChange={(e) => onChange('fullName', e.target.value)}
+          placeholder="Full name"
+          className={editInputCls}
+        />
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-email`}>
+          Email *
+        </label>
+        <input
+          id={`${idPrefix}-email`}
+          type="email"
+          value={data.email}
+          onChange={(e) => onChange('email', e.target.value)}
+          placeholder="student@rgukt.in"
+          className={editInputCls}
+        />
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-phone`}>
+          Phone *
+        </label>
+        <input
+          id={`${idPrefix}-phone`}
+          type="tel"
+          value={data.phone}
+          onChange={(e) => onChange('phone', e.target.value)}
+          placeholder="+91 98765 43210"
+          className={editInputCls}
+        />
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-gender`}>
+          Gender *
+        </label>
+        <select
+          id={`${idPrefix}-gender`}
+          value={data.gender || ''}
+          onChange={(e) => onChange('gender', e.target.value)}
+          className={editInputCls}
+        >
+          <option value="">Select gender</option>
+          {GENDER_OPTIONS.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-campus`}>
+          Campus / college *
+        </label>
+        <select
+          id={`${idPrefix}-campus`}
+          value={data.campus || ''}
+          onChange={(e) => onChange('campus', e.target.value)}
+          className={editInputCls}
+        >
+          <option value="">Select campus</option>
+          {CAMPUS_SELECT_OPTIONS.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-roll`}>
+          Roll / ID number
+        </label>
+        <input
+          id={`${idPrefix}-roll`}
+          type="text"
+          value={data.rollNumber || ''}
+          onChange={(e) => onChange('rollNumber', e.target.value)}
+          placeholder="e.g. N210142"
+          className={editInputCls}
+        />
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-year`}>
+          Year of study
+        </label>
+        <select
+          id={`${idPrefix}-year`}
+          value={data.yearOfStudy || ''}
+          onChange={(e) => onChange('yearOfStudy', e.target.value)}
+          className={editInputCls}
+        >
+          <option value="">Select year</option>
+          {YEAR_OPTIONS.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className={editLabelCls} htmlFor={`${idPrefix}-branch`}>
+          Branch / department
+        </label>
+        <input
+          id={`${idPrefix}-branch`}
+          type="text"
+          value={data.branch || ''}
+          onChange={(e) => onChange('branch', e.target.value)}
+          placeholder="e.g. CSE, ECE"
+          className={editInputCls}
+        />
+      </div>
+    </div>
+  );
+}
 
 interface Analytics {
   totalTeams: number;
@@ -93,6 +247,15 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // Edit modal state
+  const [editingTeam, setEditingTeam] = useState<RegistrationRecord | null>(null);
+  const [editTeamName, setEditTeamName] = useState('');
+  const [editCampus, setEditCampus] = useState('');
+  const [editLeader, setEditLeader] = useState<MemberPayload>(EMPTY_MEMBER());
+  const [editMembers, setEditMembers] = useState<MemberPayload[]>([]);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const [search, setSearch] = useState('');
   const [campusFilter, setCampusFilter] = useState('ALL');
@@ -203,6 +366,126 @@ export default function AdminPage() {
       setError(err instanceof Error ? err.message : 'Delete failed.');
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const openEdit = (record: RegistrationRecord) => {
+    setEditingTeam(record);
+    setEditTeamName(record.teamName);
+    setEditCampus(record.campus);
+    setEditLeader({
+      fullName: record.leader.fullName || '',
+      email: record.leader.email || '',
+      phone: record.leader.phone || '',
+      gender: record.leader.gender || '',
+      campus: record.leader.campus || record.campus || '',
+      rollNumber: record.leader.rollNumber || '',
+      yearOfStudy: record.leader.yearOfStudy || '',
+      branch: record.leader.branch || '',
+      role: record.leader.role || 'Team Lead',
+    });
+    setEditMembers(
+      (record.members || []).map((m) => ({
+        fullName: m.fullName || '',
+        email: m.email || '',
+        phone: m.phone || '',
+        gender: m.gender || '',
+        campus: m.campus || record.campus || '',
+        rollNumber: m.rollNumber || '',
+        yearOfStudy: m.yearOfStudy || '',
+        branch: m.branch || '',
+        role: m.role || 'Member',
+      }))
+    );
+    setEditError(null);
+  };
+
+  const closeEdit = () => {
+    if (savingEdit) return;
+    setEditingTeam(null);
+    setEditError(null);
+  };
+
+  const handleAddMember = () => {
+    if (editMembers.length >= 4) return;
+    setEditMembers((prev) => [...prev, EMPTY_MEMBER('')]);
+  };
+
+  const handleRemoveMember = (idx: number) => {
+    if (editMembers.length <= 2) return;
+    setEditMembers((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const validateEditParticipant = (p: MemberPayload, who: string): string | null => {
+    if (p.fullName.trim().length < 2) return `Please enter ${who}'s full name.`;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())) {
+      return `Please enter a valid email for ${who}.`;
+    }
+    if (p.phone.trim().length < 8) return `Please enter a valid phone number for ${who}.`;
+    if (!p.gender) return `Please select gender for ${who}.`;
+    if (!p.campus) return `Please select campus / college for ${who}.`;
+    return null;
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTeam?._id || !adminKey) return;
+
+    if (editTeamName.trim().length < 2) {
+      setEditError('Team name must be at least 2 characters.');
+      return;
+    }
+    const totalSize = editMembers.length + 1;
+    if (totalSize < 3 || totalSize > 5) {
+      setEditError('Team size must be between 3 and 5 students.');
+      return;
+    }
+    const leaderErr = validateEditParticipant(editLeader, 'Team Leader');
+    if (leaderErr) {
+      setEditError(leaderErr);
+      return;
+    }
+    const seen = new Set<string>([editLeader.email.trim().toLowerCase()]);
+    for (let i = 0; i < editMembers.length; i += 1) {
+      const mErr = validateEditParticipant(editMembers[i], `Member ${i + 2}`);
+      if (mErr) {
+        setEditError(mErr);
+        return;
+      }
+      const key = editMembers[i].email.trim().toLowerCase();
+      if (seen.has(key)) {
+        setEditError(`Duplicate email detected (${editMembers[i].email}). Every member needs a unique email.`);
+        return;
+      }
+      seen.add(key);
+    }
+
+    setSavingEdit(true);
+    setEditError(null);
+    try {
+      await updateAdminRegistration(adminKey, editingTeam._id, {
+        teamName: editTeamName.trim(),
+        campus: editCampus,
+        teamSize: totalSize,
+        leader: {
+          ...editLeader,
+          fullName: editLeader.fullName.trim(),
+          email: editLeader.email.trim().toLowerCase(),
+          phone: editLeader.phone.trim(),
+        },
+        members: editMembers.map((m) => ({
+          ...m,
+          fullName: m.fullName.trim(),
+          email: m.email.trim().toLowerCase(),
+          phone: m.phone.trim(),
+        })),
+      });
+      setEditingTeam(null);
+      await loadData(adminKey);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Failed to save changes.');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -509,6 +792,16 @@ export default function AdminPage() {
 
                             <button
                               type="button"
+                              disabled={busy}
+                              onClick={() => openEdit(team)}
+                              className="inline-flex items-center gap-1 rounded-md border border-brand/30 bg-brand-soft px-3 py-1.5 text-[12.5px] font-medium text-brand hover:bg-brand hover:text-white transition-colors disabled:opacity-60"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() => setExpandedId(expanded ? null : id)}
                               className="inline-flex items-center gap-1 rounded-md border border-line bg-canvas px-3 py-1.5 text-[12.5px] font-medium text-ink hover:bg-subtle"
                             >
@@ -576,6 +869,178 @@ export default function AdminPage() {
           )}
         </div>
       </main>
+
+      {/* Edit Team Modal */}
+      {editingTeam && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-team-title"
+        >
+          <div className="my-6 w-full max-w-4xl border border-line bg-canvas shadow-xl">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 sm:px-6">
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
+                  {editingTeam.registrationId}
+                </p>
+                <h2 id="edit-team-title" className="text-[19px] font-bold text-ink">
+                  Edit team &amp; members
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeEdit}
+                disabled={savingEdit}
+                className="rounded-md border border-line bg-canvas p-1.5 text-muted hover:text-ink disabled:opacity-60"
+                aria-label="Close edit modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="p-5 sm:p-6 space-y-6">
+              {/* Team basics */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-1">
+                  <label className={editLabelCls} htmlFor="edit-teamName">
+                    Team name *
+                  </label>
+                  <input
+                    id="edit-teamName"
+                    type="text"
+                    value={editTeamName}
+                    onChange={(e) => setEditTeamName(e.target.value)}
+                    className={editInputCls}
+                    maxLength={80}
+                  />
+                </div>
+                <div>
+                  <label className={editLabelCls} htmlFor="edit-campus">
+                    Primary campus *
+                  </label>
+                  <select
+                    id="edit-campus"
+                    value={editCampus}
+                    onChange={(e) => setEditCampus(e.target.value)}
+                    className={editInputCls}
+                  >
+                    {CAMPUS_SELECT_OPTIONS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <span className={editLabelCls}>Team size (3–5 students)</span>
+                  <div className="flex items-center justify-between rounded-md border border-line bg-surface px-3 py-2 text-[13px] font-semibold text-ink tabular-nums">
+                    <span>{editMembers.length + 1} Students</span>
+                    <span className="text-[11px] font-normal text-muted">
+                      {editMembers.length < 4 ? 'Can add more' : 'Max reached'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Leader */}
+              <div className="border border-line bg-surface p-4 space-y-3">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-brand">
+                  Team Leader
+                </p>
+                <EditableParticipantFields
+                  idPrefix="edit-leader"
+                  data={editLeader}
+                  onChange={(field, value) =>
+                    setEditLeader((prev) => ({ ...prev, [field]: value }))
+                  }
+                />
+              </div>
+
+              {/* Members */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink">
+                    Team Members ({editMembers.length})
+                  </p>
+                  {editMembers.length < 4 && (
+                    <button
+                      type="button"
+                      onClick={handleAddMember}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-brand/30 bg-brand-soft px-3 py-1.5 text-[12.5px] font-medium text-brand hover:bg-brand hover:text-white transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add member ({editMembers.length + 2} of 5)
+                    </button>
+                  )}
+                </div>
+
+                {editMembers.map((m, idx) => (
+                  <div key={idx} className="border border-line bg-surface p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-brand">
+                        Member {idx + 2}
+                      </p>
+                      {editMembers.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMember(idx)}
+                          className="inline-flex items-center gap-1 rounded border border-line bg-canvas px-2 py-1 text-[11.5px] font-medium text-muted hover:text-brand hover:border-brand/40"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <EditableParticipantFields
+                      idPrefix={`edit-member-${idx + 2}`}
+                      data={m}
+                      onChange={(field, value) =>
+                        setEditMembers((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item))
+                        )
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {editError && (
+                <div className="flex items-start gap-2.5 border border-brand/40 bg-brand-soft px-4 py-3 text-[13px] text-brand">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{editError}</span>
+                </div>
+              )}
+
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 border-t border-line pt-4">
+                <button
+                  type="button"
+                  onClick={closeEdit}
+                  disabled={savingEdit}
+                  className="inline-flex items-center justify-center rounded-md border border-line bg-canvas px-5 py-2.5 text-[14px] font-medium text-ink hover:bg-subtle disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-2.5 text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-60"
+                >
+                  {savingEdit ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Saving…
+                    </>
+                  ) : (
+                    'Save changes'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       <Footer />
     </div>
   );

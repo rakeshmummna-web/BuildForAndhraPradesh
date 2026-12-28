@@ -129,7 +129,16 @@ export async function fetchAdminRegistrations(
 export async function updateAdminRegistration(
   adminKey: string,
   id: string,
-  patch: { status?: string; currentPhase?: number; notes?: string }
+  patch: {
+    status?: string;
+    currentPhase?: number;
+    notes?: string;
+    teamName?: string;
+    teamSize?: number;
+    campus?: string;
+    leader?: MemberPayload;
+    members?: MemberPayload[];
+  }
 ) {
   const res = await fetch(`${API_BASE}/admin/registrations/${id}`, {
     method: 'PATCH',

@@ -64,13 +64,55 @@ const createRegistrationZod = z
     }
   });
 
-const updateStatusZod = z.object({
-  status: z
-    .enum(['Registered', 'Verified', 'Phase 1', 'Phase 2', 'Phase 3', 'Finalist', 'Withdrawn'])
-    .optional(),
-  currentPhase: z.number().int().min(1).max(4).optional(),
-  notes: z.string().trim().max(500).optional(),
-});
+const updateStatusZod = z
+  .object({
+    status: z
+      .enum(['Registered', 'Verified', 'Phase 1', 'Phase 2', 'Phase 3', 'Finalist', 'Withdrawn'])
+      .optional(),
+    currentPhase: z.number().int().min(1).max(4).optional(),
+    notes: z.string().trim().max(500).optional(),
+    teamName: z.string().trim().min(2, 'Team name must be at least 2 characters').max(80).optional(),
+    teamSize: z
+      .number()
+      .int()
+      .min(3, 'Minimum team size is 3 students')
+      .max(5, 'Maximum team size is 5 students')
+      .optional(),
+    campus: z
+      .enum(['RGUKT Nuzvid', 'RGUKT RK Valley', 'RGUKT Ongole', 'RGUKT Srikakulam'])
+      .optional(),
+    leader: memberZod.optional(),
+    members: z.array(memberZod).optional(),
+  })
+  .superRefine((data, ctx) => {
+    const editingRoster =
+      data.teamSize !== undefined || data.leader !== undefined || data.members !== undefined;
+    if (!editingRoster) return;
+
+    if (data.teamSize !== undefined && data.members !== undefined) {
+      if (data.members.length !== data.teamSize - 1) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Expected ${data.teamSize - 1} additional member(s) for team size ${data.teamSize}`,
+          path: ['members'],
+        });
+      }
+    }
+
+    if (data.leader && data.members) {
+      const allEmails = [
+        data.leader.email.toLowerCase(),
+        ...data.members.map((m) => m.email.toLowerCase()),
+      ];
+      if (new Set(allEmails).size !== allEmails.length) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Each team member must have a unique email address',
+          path: ['members'],
+        });
+      }
+    }
+  });
 
 module.exports = {
   createRegistrationZod,
