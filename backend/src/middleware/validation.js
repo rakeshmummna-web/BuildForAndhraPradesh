@@ -114,7 +114,96 @@ const updateStatusZod = z
     }
   });
 
+function countWords(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return 0;
+  return clean.split(/\s+/).length;
+}
+
+function requiredWordLimited(label, maxWords) {
+  return z
+    .string()
+    .trim()
+    .min(1, `${label} is required`)
+    .refine((v) => countWords(v) <= maxWords, {
+      message: `${label} must be ${maxWords} words or fewer`,
+    });
+}
+
+function optionalWordLimited(label, maxWords) {
+  return z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((v) => !v || countWords(v) <= maxWords, {
+      message: `${label} must be ${maxWords} words or fewer`,
+    });
+}
+
+const checklistItemZod = (label, maxWords = 80) =>
+  z.object({
+    answer: z.enum(['Yes', 'No'], {
+      errorMap: () => ({ message: `Please select Yes or No for "${label}"` }),
+    }),
+    explanation: requiredWordLimited(`"${label}" explanation`, maxWords),
+  });
+
+const phase1VerifyZod = z.object({
+  registrationId: z.string().trim().min(4, 'Enter your Registration ID').max(40),
+  leaderEmail: z.string().trim().email('Enter a valid Team Leader email').max(150),
+});
+
+const phase1SubmitZod = z.object({
+  registrationId: z.string().trim().min(4, 'Registration ID is required').max(40),
+  leaderEmail: z.string().trim().email('Valid Team Leader email is required').max(150),
+  problemTitle: requiredWordLimited('Problem title', 20).refine((v) => v.length <= 160, {
+    message: 'Problem title must be 160 characters or fewer',
+  }),
+  sdgTheme: z.string().trim().min(2, 'Please select a UN SDG theme').max(160),
+  exactProblem: requiredWordLimited('What is the exact problem', 150),
+  whoAreFacing: requiredWordLimited('Who are facing it', 100),
+  whyImportant: requiredWordLimited('Why is it important to solve', 150),
+  personalExperienceChoice: z.enum(['Yes', 'No'], {
+    errorMap: () => ({ message: 'Please select Yes or No for personal/relatives experience' }),
+  }),
+  personalExperience: requiredWordLimited('Have you / relatives faced this problem', 120),
+  motivation: requiredWordLimited('What motivated you to choose this problem', 120),
+  currentSolutions: requiredWordLimited('Current solutions to this problem', 150),
+  drawbacks: optionalWordLimited('Drawbacks in current solutions', 150),
+  isRelevant: checklistItemZod('Is it a relevant problem?', 80),
+  isTeamPassionate: checklistItemZod('Is it one your team feels passionate about?', 80),
+  isPainfulOrDesirable: checklistItemZod('Is it highly painful or highly desirable to solve?', 80),
+  mattersToMany: checklistItemZod('Is it one that matters to many people or companies?', 80),
+  notAlreadySolved: checklistItemZod('Has it not been solved many times already?', 80),
+  originalityConfirmed: z.boolean().refine((v) => v === true, {
+    message: 'Please confirm that your submission is original and not AI-generated.',
+  }),
+});
+
+const updateProblemStatementZod = z.object({
+  reviewStatus: z
+    .enum(['Submitted', 'Under Review', 'Shortlisted', 'Not Shortlisted'])
+    .optional(),
+  score: z.union([z.number().min(0).max(100), z.null()]).optional(),
+  reviewerNotes: z.string().trim().max(1000).optional(),
+});
+
+const emailSendZod = z.object({
+  mode: z.enum(['test', 'bulk']),
+  testEmail: z.string().trim().email().optional(),
+  campus: z.string().trim().optional(),
+  filter: z.enum(['all', 'not_submitted', 'submitted']).optional().default('all'),
+  subject: z.string().trim().min(3, 'Subject is required').max(180),
+  bodyTemplate: z.string().trim().min(10, 'Email message is required').max(5000),
+});
+
 module.exports = {
+  countWords,
   createRegistrationZod,
   updateStatusZod,
+  phase1VerifyZod,
+  phase1SubmitZod,
+  updateProblemStatementZod,
+  emailSendZod,
 };

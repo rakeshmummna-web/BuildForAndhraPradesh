@@ -1,6 +1,17 @@
 const express = require('express');
 const Registration = require('../models/Registration');
-const { updateStatusZod } = require('../middleware/validation');
+const ProblemStatement = require('../models/ProblemStatement');
+const {
+  updateStatusZod,
+  updateProblemStatementZod,
+  emailSendZod,
+} = require('../middleware/validation');
+const {
+  getSmtpConfig,
+  createTransporter,
+  renderTemplate,
+  buildHtmlEmail,
+} = require('../utils/mailer');
 
 const router = express.Router();
 
@@ -277,6 +288,417 @@ router.get('/export', async (_req, res, next) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="build-for-andhra-pradesh-e1-teams.csv"');
     return res.send(csvLines.join('\n'));
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// ==================== PHASE-1 PROBLEM STATEMENTS ADMIN ====================
+
+// GET /api/admin/problem-statements - List & filter Phase-1 submissions
+router.get('/problem-statements', async (req, res, next) => {
+  try {
+    const { campus, reviewStatus, sdg, search, page = 1, limit = 400 } = req.query;
+    const filter = {};
+
+    if (campus && campus !== 'ALL') filter.campus = campus;
+    if (reviewStatus && reviewStatus !== 'ALL') filter.reviewStatus = reviewStatus;
+    if (sdg && sdg !== 'ALL') filter.sdgTheme = sdg;
+    if (search && String(search).trim()) {
+      const rx = new RegExp(String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [
+        { registrationId: rx },
+        { teamName: rx },
+        { leaderName: rx },
+        { leaderEmail: rx },
+        { problemTitle: rx },
+        { exactProblem: rx },
+      ];
+    }
+
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.min(500, Math.max(1, Number(limit) || 400));
+
+    const [items, totalRegistered, totalSubmitted, byCampus, byReviewStatus] = await Promise.all([
+      ProblemStatement.find(filter)
+        .sort({ submittedAt: -1 })
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum)
+        .lean(),
+      Registration.countDocuments({ status: { $ne: 'Withdrawn' } }),
+      ProblemStatement.countDocuments(),
+      ProblemStatement.aggregate([
+        { $group: { _id: '$campus', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
+      ProblemStatement.aggregate([
+        { $group: { _id: '$reviewStatus', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
+    ]);
+
+    return res.json({
+      success: true,
+      data: {
+        items,
+        analytics: {
+          totalRegistered,
+          totalSubmitted,
+          pendingCount: Math.max(0, totalRegistered - totalSubmitted),
+          byCampus: byCampus.map((c) => ({ campus: c._id, count: c.count })),
+          byReviewStatus: byReviewStatus.map((s) => ({ status: s._id, count: s.count })),
+        },
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// PATCH /api/admin/problem-statements/:id - Update review status / score / notes
+router.patch('/problem-statements/:id', async (req, res, next) => {
+  try {
+    const parsed = updateProblemStatementZod.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || 'Invalid review update payload',
+      });
+    }
+
+    const updated = await ProblemStatement.findByIdAndUpdate(
+      req.params.id,
+      { $set: parsed.data },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Problem statement not found' });
+    }
+
+    return res.json({ success: true, data: updated });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /api/admin/problem-statements/:id
+router.delete('/problem-statements/:id', async (req, res, next) => {
+  try {
+    const deleted = await ProblemStatement.findByIdAndDelete(req.params.id).lean();
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Problem statement not found' });
+    }
+    return res.json({ success: true, message: 'Problem statement deleted' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/admin/problem-statements/export - CSV export of all Phase-1 submissions
+router.get('/problem-statements/export', async (_req, res, next) => {
+  try {
+    const rows = await ProblemStatement.find().sort({ submittedAt: -1 }).lean();
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Registration ID',
+      'Team Name',
+      'Campus',
+      'Team Size',
+      'Leader Name',
+      'Leader Email',
+      'Problem Title',
+      'SDG Theme',
+      'What is the exact problem',
+      'Who are facing it',
+      'Why is it important to solve',
+      'Faced personally / relatives (Yes/No)',
+      'Personal / relatives details',
+      'What motivated you to choose this problem',
+      'Current solutions',
+      'Drawbacks in current solutions',
+      'Relevant problem? (Yes/No)',
+      'Relevant problem justification',
+      'Team passionate? (Yes/No)',
+      'Team passionate justification',
+      'Painful or desirable? (Yes/No)',
+      'Painful or desirable justification',
+      'Matters to many? (Yes/No)',
+      'Matters to many justification',
+      'Not solved many times already? (Yes/No)',
+      'Not solved justification',
+      'Review Status',
+      'Score',
+      'Reviewer Notes',
+      'Revisions',
+      'Submitted At',
+    ];
+    const csvLines = [
+      headers.map(esc).join(','),
+      ...rows.map((r) =>
+        [
+          r.registrationId,
+          r.teamName,
+          r.campus,
+          r.teamSize,
+          r.leaderName,
+          r.leaderEmail,
+          r.problemTitle,
+          r.sdgTheme,
+          r.exactProblem,
+          r.whoAreFacing,
+          r.whyImportant,
+          r.personalExperienceChoice,
+          r.personalExperience,
+          r.motivation,
+          r.currentSolutions,
+          r.drawbacks,
+          r.isRelevant?.answer,
+          r.isRelevant?.explanation,
+          r.isTeamPassionate?.answer,
+          r.isTeamPassionate?.explanation,
+          r.isPainfulOrDesirable?.answer,
+          r.isPainfulOrDesirable?.explanation,
+          r.mattersToMany?.answer,
+          r.mattersToMany?.explanation,
+          r.notAlreadySolved?.answer,
+          r.notAlreadySolved?.explanation,
+          r.reviewStatus,
+          r.score ?? '',
+          r.reviewerNotes,
+          r.revisionCount,
+          new Date(r.submittedAt || r.createdAt).toISOString(),
+        ]
+          .map(esc)
+          .join(',')
+      ),
+    ];
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="phase1-problem-statements.csv"');
+    return res.send(csvLines.join('\n'));
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// ==================== ADMIN EMAIL BROADCAST ====================
+
+// GET /api/admin/email/status - Check SMTP readiness (never exposes secrets)
+router.get('/email/status', async (_req, res, next) => {
+  try {
+    const cfg = getSmtpConfig();
+    const frontendUrl = (process.env.FRONTEND_URL || 'https://build-for-andhrapradesh.vercel.app').replace(/\/+$/, '');
+    const [totalActive, totalSubmitted] = await Promise.all([
+      Registration.countDocuments({ status: { $ne: 'Withdrawn' } }),
+      ProblemStatement.countDocuments(),
+    ]);
+
+    return res.json({
+      success: true,
+      data: {
+        smtpConfigured: cfg.configured,
+        smtpHost: cfg.host || null,
+        smtpPort: cfg.configured ? cfg.port : null,
+        smtpFrom: cfg.from || null,
+        frontendUrl,
+        totalActiveTeams: totalActive,
+        totalSubmitted,
+        pendingSubmission: Math.max(0, totalActive - totalSubmitted),
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/admin/email/leaders-csv - Backup CSV of team leaders + personal Phase-1 link
+router.get('/email/leaders-csv', async (_req, res, next) => {
+  try {
+    const frontendUrl = (process.env.FRONTEND_URL || 'https://build-for-andhrapradesh.vercel.app').replace(/\/+$/, '');
+    const [teams, submittedIds] = await Promise.all([
+      Registration.find({ status: { $ne: 'Withdrawn' } }).sort({ campus: 1, teamName: 1 }).lean(),
+      ProblemStatement.distinct('registrationId'),
+    ]);
+    const submittedSet = new Set(submittedIds);
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Registration ID',
+      'Team Name',
+      'Campus',
+      'Leader Name',
+      'Leader Email',
+      'Leader Phone',
+      'Phase-1 Submitted',
+      'Personalized Phase-1 Link',
+    ];
+    const lines = [
+      headers.map(esc).join(','),
+      ...teams.map((t) =>
+        [
+          t.registrationId,
+          t.teamName,
+          t.campus,
+          t.leader?.fullName,
+          t.leader?.email,
+          t.leader?.phone,
+          submittedSet.has(t.registrationId) ? 'Yes' : 'No',
+          `${frontendUrl}/phase-1?id=${encodeURIComponent(t.registrationId)}`,
+        ]
+          .map(esc)
+          .join(',')
+      ),
+    ];
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="team-leaders-phase1-links.csv"');
+    return res.send(lines.join('\n'));
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// POST /api/admin/email/send - Send test email or bulk Phase-1 emails to team leaders
+router.post('/email/send', async (req, res, next) => {
+  try {
+    const parsed = emailSendZod.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || 'Invalid email request',
+      });
+    }
+
+    const { mode, testEmail, campus, filter, subject, bodyTemplate } = parsed.data;
+    const frontendUrl = (process.env.FRONTEND_URL || 'https://build-for-andhrapradesh.vercel.app').replace(/\/+$/, '');
+
+    const { transporter, from } = createTransporter();
+
+    if (mode === 'test') {
+      if (!testEmail) {
+        transporter.close();
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide a valid test recipient email address.',
+        });
+      }
+      const sampleVars = {
+        teamName: 'Sample Innovators',
+        leaderName: 'Team Leader',
+        registrationId: 'BFAP-E1-1001A',
+        campus: 'RGUKT Nuzvid',
+        phase1Url: `${frontendUrl}/phase-1?id=BFAP-E1-1001A`,
+      };
+      const renderedSubject = `[TEST] ${renderTemplate(subject, sampleVars)}`;
+      const renderedText = renderTemplate(bodyTemplate, sampleVars);
+
+      await transporter.sendMail({
+        from,
+        to: testEmail,
+        subject: renderedSubject,
+        text: `${renderedText}\n\nPhase-1 Portal: ${sampleVars.phase1Url}`,
+        html: buildHtmlEmail({
+          subject: renderTemplate(subject, sampleVars),
+          bodyText: renderedText,
+          phase1Url: sampleVars.phase1Url,
+          teamName: sampleVars.teamName,
+          registrationId: sampleVars.registrationId,
+        }),
+      });
+      transporter.close();
+
+      return res.json({
+        success: true,
+        message: `Test email sent to ${testEmail}`,
+        data: { sent: 1, failed: 0, failures: [] },
+      });
+    }
+
+    // Bulk mode
+    const teamQuery = { status: { $ne: 'Withdrawn' } };
+    if (campus && campus !== 'ALL') {
+      teamQuery.campus = campus;
+    }
+
+    const [teams, submittedIds] = await Promise.all([
+      Registration.find(teamQuery)
+        .select('registrationId teamName campus leader')
+        .sort({ createdAt: 1 })
+        .lean(),
+      ProblemStatement.distinct('registrationId'),
+    ]);
+    const submittedSet = new Set(submittedIds);
+
+    const recipients = teams.filter((t) => {
+      if (!t.leader?.email) return false;
+      if (filter === 'not_submitted') return !submittedSet.has(t.registrationId);
+      if (filter === 'submitted') return submittedSet.has(t.registrationId);
+      return true;
+    });
+
+    if (recipients.length === 0) {
+      transporter.close();
+      return res.status(400).json({
+        success: false,
+        message: 'No team leaders match the selected filters.',
+      });
+    }
+
+    let sent = 0;
+    const failures = [];
+
+    // Throttled sequential batches to stay well within SMTP provider limits
+    for (const team of recipients) {
+      const vars = {
+        teamName: team.teamName,
+        leaderName: team.leader.fullName || 'Team Leader',
+        registrationId: team.registrationId,
+        campus: team.campus,
+        phase1Url: `${frontendUrl}/phase-1?id=${encodeURIComponent(team.registrationId)}`,
+      };
+      const renderedSubject = renderTemplate(subject, vars);
+      const renderedText = renderTemplate(bodyTemplate, vars);
+
+      try {
+        await transporter.sendMail({
+          from,
+          to: team.leader.email,
+          subject: renderedSubject,
+          text: `${renderedText}\n\nPhase-1 Portal: ${vars.phase1Url}`,
+          html: buildHtmlEmail({
+            subject: renderedSubject,
+            bodyText: renderedText,
+            phase1Url: vars.phase1Url,
+            teamName: vars.teamName,
+            registrationId: vars.registrationId,
+          }),
+        });
+        sent += 1;
+      } catch (err) {
+        failures.push({
+          registrationId: team.registrationId,
+          teamName: team.teamName,
+          email: team.leader.email,
+          error: err.message || 'Send failed',
+        });
+      }
+
+      // Gentle 120ms pause between sends to respect Gmail / SMTP rate limits
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+
+    transporter.close();
+
+    return res.json({
+      success: true,
+      message: `Sent ${sent} of ${recipients.length} email(s).${failures.length ? ` ${failures.length} failed.` : ''}`,
+      data: {
+        totalTargets: recipients.length,
+        sent,
+        failed: failures.length,
+        failures: failures.slice(0, 50),
+      },
+    });
   } catch (err) {
     return next(err);
   }

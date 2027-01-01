@@ -91,10 +91,10 @@ export function HeroSection() {
                   </Link>
                 ) : (
                   <Link
-                    href="/track"
+                    href="/phase-1"
                     className="group inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98]"
                   >
-                    Track your pass
+                    Submit Phase 1
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                 )}
@@ -104,18 +104,12 @@ export function HeroSection() {
                 >
                   View official timeline
                 </a>
-                {EVENT_META.registrationOpen ? (
-                  <Link
-                    href="/track"
-                    className="inline-flex items-center justify-center px-3 py-2 text-[14.5px] font-medium text-ink/80 transition-colors hover:text-brand"
-                  >
-                    Track pass
-                  </Link>
-                ) : (
-                  <span className="inline-flex items-center justify-center rounded-md border border-brand/25 bg-brand-soft px-3.5 py-2 text-[13px] font-semibold text-brand">
-                    Registrations closed
-                  </span>
-                )}
+                <Link
+                  href="/track"
+                  className="inline-flex items-center justify-center px-3 py-2 text-[14.5px] font-medium text-ink/80 transition-colors hover:text-brand"
+                >
+                  Track pass
+                </Link>
               </div>
             </BlurFade>
           </div>

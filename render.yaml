@@ -18,3 +18,15 @@ services:
         sync: false
       - key: ADMIN_ACCESS_KEY
         generateValue: true
+      - key: FRONTEND_URL
+        value: https://build-for-andhrapradesh.vercel.app
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

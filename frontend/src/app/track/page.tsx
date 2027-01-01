@@ -2,12 +2,23 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { AlertCircle, Check, Copy, ExternalLink, Loader2, MessageCircle, Search } from 'lucide-react';
+import Link from 'next/link';
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  Copy,
+  ExternalLink,
+  FileText,
+  Loader2,
+  MessageCircle,
+  Search,
+} from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PassCard } from '@/components/PassCard';
 import { EVENT_META } from '@/data/eventData';
-import { lookupRegistration, RegistrationRecord } from '@/lib/api';
+import { fetchPhase1Status, lookupRegistration, RegistrationRecord } from '@/lib/api';
 import { BlurFade, WordReveal } from '@/components/motion';
 
 function TrackContent() {
@@ -17,6 +28,11 @@ function TrackContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [record, setRecord] = useState<RegistrationRecord | null>(null);
+  const [phase1Status, setPhase1Status] = useState<{
+    submitted: boolean;
+    problemTitle?: string;
+    reviewStatus?: string;
+  } | null>(null);
   const [waCopied, setWaCopied] = useState(false);
 
   const copyWhatsappLink = async () => {
@@ -40,8 +56,12 @@ function TrackContent() {
     try {
       const res = await lookupRegistration(trimmed);
       setRecord(res.data);
+      fetchPhase1Status(res.data.registrationId)
+        .then((ps) => setPhase1Status(ps.data))
+        .catch(() => setPhase1Status(null));
     } catch (err) {
       setRecord(null);
+      setPhase1Status(null);
       setError(err instanceof Error ? err.message : 'No matching registration found.');
     } finally {
       setLoading(false);
@@ -111,6 +131,31 @@ function TrackContent() {
       {record && (
         <BlurFade immediate y={10}>
           <div className="space-y-6">
+            <div className="border border-line bg-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+              <div className="flex items-start gap-3">
+                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-soft text-brand border border-brand/25">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
+                    Phase-1 Submission · {phase1Status?.submitted ? phase1Status.reviewStatus || 'Submitted' : 'Pending'}
+                  </p>
+                  <p className="mt-0.5 text-[14px] text-ink font-medium">
+                    {phase1Status?.submitted
+                      ? phase1Status.problemTitle || 'Problem statement submitted'
+                      : 'Submit your real-time problem statement'}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={`/phase-1?id=${encodeURIComponent(record.registrationId)}`}
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2 text-[13px] font-medium text-white hover:bg-brand-hover whitespace-nowrap"
+              >
+                {phase1Status?.submitted ? 'View / Edit Phase 1' : 'Submit Phase 1'}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
             <div className="border border-brand/30 bg-brand-soft p-5 space-y-3 print:hidden">
               <div className="flex items-start gap-3">
                 <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand text-white">

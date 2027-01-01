@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: '/#timeline', label: 'Timeline' },
   { href: '/#benefits', label: 'Benefits' },
   { href: '/#faq', label: 'FAQ' },
+  { href: '/phase-1', label: 'Phase 1' },
   { href: '/track', label: 'Track Team' },
 ];
 
@@ -80,10 +81,11 @@ export function Navbar() {
             </Link>
           ) : (
             <Link
-              href="/register"
-              className="hidden sm:inline-flex items-center rounded-md border border-brand/25 bg-brand-soft px-3.5 py-2 text-[12.5px] font-semibold text-brand whitespace-nowrap"
+              href="/phase-1"
+              className="group hidden sm:inline-flex items-center gap-1 rounded-md bg-brand px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98] whitespace-nowrap"
             >
-              Closed
+              Submit Phase 1
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           )}
 
@@ -134,11 +136,12 @@ export function Navbar() {
                 </Link>
               ) : (
                 <Link
-                  href="/register"
+                  href="/phase-1"
                   onClick={() => setMobileOpen(false)}
-                  className="mt-3 mb-1 flex w-full items-center justify-center rounded-md border border-brand/25 bg-brand-soft px-4 py-2.5 text-[14.5px] font-semibold text-brand"
+                  className="mt-3 mb-1 flex w-full items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-[15px] font-medium text-white hover:bg-brand-hover"
                 >
-                  Registrations closed
+                  Submit Phase 1 Problem
+                  <ArrowUpRight className="h-4 w-4" />
                 </Link>
               )}
             </div>

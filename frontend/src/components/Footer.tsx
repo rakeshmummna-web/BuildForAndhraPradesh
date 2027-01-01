@@ -47,6 +47,11 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-[13.5px] text-muted">
               <li>
+                <Link href="/phase-1" className="hover:text-ink transition-colors">
+                  Phase-1 Problem Statement Portal
+                </Link>
+              </li>
+              <li>
                 <Link href="/register" className="hover:text-ink transition-colors">
                   {EVENT_META.registrationOpen ? 'Register team (3–5)' : 'Registrations closed'}
                 </Link>

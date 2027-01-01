@@ -6,18 +6,23 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  FileText,
   Loader2,
   Lock,
   LogOut,
+  Mail,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { AdminProblemStatementsTab } from '@/components/AdminProblemStatementsTab';
+import { AdminEmailTab } from '@/components/AdminEmailTab';
 import { CAMPUS_SELECT_OPTIONS, YEAR_OPTIONS } from '@/data/eventData';
 import {
   deleteAdminRegistration,
@@ -240,6 +245,7 @@ export default function AdminPage() {
   const [adminKey, setAdminKey] = useState('');
   const [keyInput, setKeyInput] = useState('');
   const [authed, setAuthed] = useState(false);
+  const [activeTab, setActiveTab] = useState<'registrations' | 'problem_statements' | 'emails'>('registrations');
 
   const [items, setItems] = useState<RegistrationRecord[]>([]);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
@@ -557,29 +563,37 @@ export default function AdminPage() {
                     Organizer Console
                   </p>
                   <h1 className="mt-1 text-[28px] sm:text-[34px] font-bold tracking-[-0.03em] text-ink">
-                    Registrations
+                    {activeTab === 'registrations'
+                      ? 'Registrations'
+                      : activeTab === 'problem_statements'
+                        ? 'Phase-1 Problem Statements'
+                        : 'Email Team Leaders'}
                   </h1>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => void loadData(adminKey)}
-                    disabled={loading}
-                    className="inline-flex items-center gap-2 rounded-md border border-line bg-canvas px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-subtle disabled:opacity-60"
-                  >
-                    <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                    Refresh
-                  </button>
-                  <a
-                    href={getAdminExportUrl(adminKey)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-hover"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Export CSV
-                  </a>
+                  {activeTab === 'registrations' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void loadData(adminKey)}
+                        disabled={loading}
+                        className="inline-flex items-center gap-2 rounded-md border border-line bg-canvas px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-subtle disabled:opacity-60"
+                      >
+                        <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                        Refresh
+                      </button>
+                      <a
+                        href={getAdminExportUrl(adminKey)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-hover"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Export CSV
+                      </a>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={handleSignOut}
@@ -590,6 +604,41 @@ export default function AdminPage() {
                   </button>
                 </div>
               </div>
+
+              {/* Tabs */}
+              <div className="flex flex-wrap border-b border-line gap-1">
+                {(
+                  [
+                    { id: 'registrations', label: 'Registrations', Icon: Users },
+                    { id: 'problem_statements', label: 'Problem Statements', Icon: FileText },
+                    { id: 'emails', label: 'Send Emails', Icon: Mail },
+                  ] as const
+                ).map(({ id, label, Icon }) => {
+                  const active = activeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveTab(id)}
+                      className={`inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold border-b-2 transition-colors ${
+                        active
+                          ? 'border-brand text-brand bg-brand-soft/60'
+                          : 'border-transparent text-muted hover:text-ink'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeTab === 'problem_statements' ? (
+                <AdminProblemStatementsTab adminKey={adminKey} />
+              ) : activeTab === 'emails' ? (
+                <AdminEmailTab adminKey={adminKey} />
+              ) : (
+                <>
 
               {/* Analytics strip */}
               {analytics && (
@@ -865,6 +914,8 @@ export default function AdminPage() {
                   })
                 )}
               </div>
+                </>
+              )}
             </div>
           )}
         </div>

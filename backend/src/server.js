@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const registrationsRouter = require('./routes/registrations');
+const phase1Router = require('./routes/phase1');
 const eventRouter = require('./routes/event');
 const adminRouter = require('./routes/admin');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
@@ -86,6 +87,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/event', eventRouter);
 app.use('/api/registrations', registrationsRouter);
+app.use('/api/phase1', phase1Router);
 app.use('/api/admin', adminRouter);
 
 app.use(notFound);
