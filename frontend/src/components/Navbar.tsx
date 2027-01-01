@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Moon, Sun, X, ArrowUpRight } from 'lucide-react';
+import { EVENT_META } from '@/data/eventData';
 import { useTheme } from './ThemeProvider';
 import { RguktEmblem } from './RguktEmblem';
 import { ScrollProgress } from './motion';
@@ -69,13 +70,22 @@ export function Navbar() {
             )}
           </button>
 
-          <Link
-            href="/register"
-            className="group hidden sm:inline-flex items-center gap-1 rounded-md bg-brand px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98] whitespace-nowrap"
-          >
-            Register
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
+          {EVENT_META.registrationOpen ? (
+            <Link
+              href="/register"
+              className="group hidden sm:inline-flex items-center gap-1 rounded-md bg-brand px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98] whitespace-nowrap"
+            >
+              Register
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          ) : (
+            <Link
+              href="/register"
+              className="hidden sm:inline-flex items-center rounded-md border border-brand/25 bg-brand-soft px-3.5 py-2 text-[12.5px] font-semibold text-brand whitespace-nowrap"
+            >
+              Closed
+            </Link>
+          )}
 
           <button
             type="button"
@@ -113,14 +123,24 @@ export function Navbar() {
                 ))}
               </nav>
 
-              <Link
-                href="/register"
-                onClick={() => setMobileOpen(false)}
-                className="mt-3 mb-1 flex w-full items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-[15px] font-medium text-white hover:bg-brand-hover"
-              >
-                Register team (3–5)
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              {EVENT_META.registrationOpen ? (
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="mt-3 mb-1 flex w-full items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-[15px] font-medium text-white hover:bg-brand-hover"
+                >
+                  Register team (3–5)
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="mt-3 mb-1 flex w-full items-center justify-center rounded-md border border-brand/25 bg-brand-soft px-4 py-2.5 text-[14.5px] font-semibold text-brand"
+                >
+                  Registrations closed
+                </Link>
+              )}
             </div>
           </motion.div>
         )}

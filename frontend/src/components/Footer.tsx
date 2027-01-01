@@ -46,7 +46,11 @@ export function Footer() {
               Participate
             </h4>
             <ul className="space-y-2 text-[13.5px] text-muted">
-              <li><Link href="/register" className="hover:text-ink transition-colors">Register team (3–5)</Link></li>
+              <li>
+                <Link href="/register" className="hover:text-ink transition-colors">
+                  {EVENT_META.registrationOpen ? 'Register team (3–5)' : 'Registrations closed'}
+                </Link>
+              </li>
               <li><Link href="/track" className="hover:text-ink transition-colors">Track registration pass</Link></li>
               <li>
                 <a

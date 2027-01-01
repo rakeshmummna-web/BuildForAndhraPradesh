@@ -81,25 +81,41 @@ export function HeroSection() {
 
             <BlurFade immediate delay={0.3} y={10}>
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
-                <Link
-                  href="/register"
-                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98]"
-                >
-                  Register your team
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                {EVENT_META.registrationOpen ? (
+                  <Link
+                    href="/register"
+                    className="group inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98]"
+                  >
+                    Register your team
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                ) : (
+                  <Link
+                    href="/track"
+                    className="group inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover active:scale-[0.98]"
+                  >
+                    Track your pass
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                )}
                 <a
                   href="#timeline"
                   className="inline-flex items-center justify-center rounded-md border border-line bg-canvas px-6 py-3 text-[15px] font-medium text-ink transition-colors hover:bg-subtle active:scale-[0.98]"
                 >
                   View official timeline
                 </a>
-                <Link
-                  href="/track"
-                  className="inline-flex items-center justify-center px-3 py-2 text-[14.5px] font-medium text-ink/80 transition-colors hover:text-brand"
-                >
-                  Track pass
-                </Link>
+                {EVENT_META.registrationOpen ? (
+                  <Link
+                    href="/track"
+                    className="inline-flex items-center justify-center px-3 py-2 text-[14.5px] font-medium text-ink/80 transition-colors hover:text-brand"
+                  >
+                    Track pass
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center justify-center rounded-md border border-brand/25 bg-brand-soft px-3.5 py-2 text-[13px] font-semibold text-brand">
+                    Registrations closed
+                  </span>
+                )}
               </div>
             </BlurFade>
           </div>
@@ -164,8 +180,8 @@ export function HeroSection() {
                 {EVENT_META.registrationDeadline}
               </div>
               <div className="mt-0.5 text-[12px] text-muted tabular-nums">
-                {countdown.closed
-                  ? 'Registration deadline passed'
+                {!EVENT_META.registrationOpen || countdown.closed
+                  ? 'Registrations closed'
                   : `Closes in ${countdown.days}d ${String(countdown.hours).padStart(2, '0')}h ${String(countdown.mins).padStart(2, '0')}m`}
               </div>
             </div>

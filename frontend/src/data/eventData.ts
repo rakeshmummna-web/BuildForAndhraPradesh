@@ -40,8 +40,9 @@ export const EVENT_META = {
   themeHeadline: 'UN Sustainable Development Goals',
   themeDetail: 'Any real problem which needs technology solution',
   launchDate: '26-12-2026',
-  registrationDeadline: '28-12-2026',
-  registrationDeadlineISO: '2026-12-28T23:59:59+05:30',
+  registrationDeadline: '31-12-2026',
+  registrationDeadlineISO: '2026-12-31T23:59:59+05:30',
+  registrationOpen: false,
   resultsAnnouncementDate: '26-01-2027',
   whatsappGroupUrl: 'https://chat.whatsapp.com/DaT1OaMsurUA1YFP4cNnXK?s=sh&p=a&iam=2',
 };
@@ -121,7 +122,7 @@ export const TIMELINE_ROWS: TimelineRow[] = [
     date: '26-12-2026',
     groupStart: true,
   },
-  { activity: 'Last date for registration', date: '28-12-2026' },
+  { activity: 'Last date for registration (Extended)', date: '31-12-2026' },
   {
     activity: 'Phase-1 submissions (Real-time problem identification)',
     date: '02-01-2027',
@@ -263,6 +264,6 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What is the last date to register?',
-    a: 'Registration closes on 28-12-2026. The 30-day challenge launches on 26-12-2026 and final results are announced on 26-01-2027.',
+    a: 'Registrations closed on 31-12-2026, 11:59 PM. The 30-day challenge launched on 26-12-2026 and final results are announced on 26-01-2027.',
   },
 ];

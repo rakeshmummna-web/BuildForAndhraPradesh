@@ -1,6 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const Registration = require('../models/Registration');
+const EventConfig = require('../models/EventConfig');
 const { createRegistrationZod } = require('../middleware/validation');
 
 const router = express.Router();
@@ -11,9 +12,19 @@ function generateRegistrationId() {
   return `BFAP-E1-${num}${random.slice(0, 1)}`;
 }
 
-// POST /api/registrations - Register a new team (size 1-5)
+// POST /api/registrations - Register a new team (3-5 students)
 router.post('/', async (req, res, next) => {
   try {
+    const config = await EventConfig.findOne({ slug: 'build-for-andhra-pradesh-e1' })
+      .select('registrationOpen registrationDeadline')
+      .lean();
+    if (!config || config.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Registrations for the 30 days Techno-Intellect Challenge are now closed.',
+      });
+    }
+
     const parsed = createRegistrationZod.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
