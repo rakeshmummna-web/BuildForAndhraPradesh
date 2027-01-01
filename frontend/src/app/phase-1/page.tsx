@@ -25,7 +25,7 @@ function Phase1Content() {
         <BlurFade immediate delay={0.14}>
           <p className="mt-2.5 text-[15px] sm:text-[16px] leading-[1.6] text-muted">
             Registered RGUKT-AP teams: verify your team below and submit your real-time problem
-            statement aligned with the UN Sustainable Development Goals.
+            statement.
           </p>
         </BlurFade>
       </div>

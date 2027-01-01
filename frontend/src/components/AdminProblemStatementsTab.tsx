@@ -12,7 +12,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { CAMPUS_SELECT_OPTIONS, SDG_SELECT_OPTIONS } from '@/data/eventData';
+import { CAMPUS_SELECT_OPTIONS } from '@/data/eventData';
 import {
   deleteAdminProblemStatement,
   fetchAdminProblemStatements,
@@ -32,7 +32,7 @@ const CHECKLIST_LABELS: {
   key: 'isRelevant' | 'isTeamPassionate' | 'isPainfulOrDesirable' | 'mattersToMany' | 'notAlreadySolved';
   label: string;
 }[] = [
-  { key: 'isRelevant', label: '08. Is it a relevant problem? (Not already dying)' },
+  { key: 'isRelevant', label: '08. Is this problem still relevant today? (Will it matter in the next few years?)' },
   { key: 'isTeamPassionate', label: '09. Is it one your team feels passionate about?' },
   { key: 'isPainfulOrDesirable', label: '10. Is it highly painful or highly desirable to solve?' },
   { key: 'mattersToMany', label: '11. Is it one that matters to many people or companies?' },
@@ -57,7 +57,6 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
   const [search, setSearch] = useState('');
   const [campusFilter, setCampusFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [sdgFilter, setSdgFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
 
   const [drafts, setDrafts] = useState<
@@ -71,7 +70,6 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
       const res = await fetchAdminProblemStatements(adminKey, {
         campus: campusFilter,
         reviewStatus: statusFilter,
-        sdg: sdgFilter,
         category: categoryFilter,
         search,
       });
@@ -93,7 +91,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
     } finally {
       setLoading(false);
     }
-  }, [adminKey, campusFilter, statusFilter, sdgFilter, categoryFilter, search]);
+  }, [adminKey, campusFilter, statusFilter, categoryFilter, search]);
 
   useEffect(() => {
     void loadData();
@@ -248,7 +246,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
         }}
         className="border border-line bg-canvas p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3"
       >
-        <div className="relative lg:col-span-3">
+        <div className="relative lg:col-span-5">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
           <input
             type="text"
@@ -289,18 +287,6 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
           {REVIEW_STATUS_OPTIONS.map((s) => (
             <option key={s} value={s}>
               {s}
-            </option>
-          ))}
-        </select>
-        <select
-          value={sdgFilter}
-          onChange={(e) => setSdgFilter(e.target.value)}
-          className="lg:col-span-2 rounded-md border border-line bg-canvas px-3 py-2 text-[13px] text-ink outline-none focus:border-brand"
-        >
-          <option value="ALL">All SDG themes</option>
-          {SDG_SELECT_OPTIONS.map((g) => (
-            <option key={g} value={g}>
-              {g}
             </option>
           ))}
         </select>
@@ -360,7 +346,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
                     <h3 className="text-[17px] font-semibold text-ink">{item.problemTitle}</h3>
                     <p className="text-[13px] text-muted">
                       Team <strong className="text-ink">{item.teamName}</strong> · Lead:{' '}
-                      {item.leaderName} ({item.leaderEmail}) · {item.sdgTheme}
+                      {item.leaderName} ({item.leaderEmail})
                     </p>
                   </div>
 

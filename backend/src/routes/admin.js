@@ -7,8 +7,9 @@ const {
   emailSendZod,
 } = require('../middleware/validation');
 const {
-  getSmtpConfig,
+  getEmailConfig,
   createTransporter,
+  sendEmail,
   renderTemplate,
   buildHtmlEmail,
 } = require('../utils/mailer');
@@ -492,10 +493,10 @@ router.get('/problem-statements/export', async (_req, res, next) => {
 
 // ==================== ADMIN EMAIL BROADCAST ====================
 
-// GET /api/admin/email/status - Check SMTP readiness (never exposes secrets)
+// GET /api/admin/email/status - Check email readiness (never exposes secrets)
 router.get('/email/status', async (_req, res, next) => {
   try {
-    const cfg = getSmtpConfig();
+    const cfg = getEmailConfig();
     const frontendUrl = (process.env.FRONTEND_URL || 'https://build-for-andhrapradesh.vercel.app').replace(/\/+$/, '');
     const [totalActive, totalSubmitted] = await Promise.all([
       Registration.countDocuments({ status: { $ne: 'Withdrawn' } }),
@@ -506,6 +507,8 @@ router.get('/email/status', async (_req, res, next) => {
       success: true,
       data: {
         smtpConfigured: cfg.configured,
+        provider: cfg.provider,
+        providerLabel: cfg.providerLabel,
         smtpHost: cfg.host || null,
         smtpPort: cfg.configured ? cfg.port : null,
         smtpFrom: cfg.from || null,
@@ -580,11 +583,23 @@ router.post('/email/send', async (req, res, next) => {
     const { mode, testEmail, campus, filter, subject, bodyTemplate } = parsed.data;
     const frontendUrl = (process.env.FRONTEND_URL || 'https://build-for-andhrapradesh.vercel.app').replace(/\/+$/, '');
 
-    const { transporter, from } = createTransporter();
+    const cfg = getEmailConfig();
+    if (!cfg.configured) {
+      return res.status(400).json({
+        success: false,
+        message:
+          'Email provider not configured. Add BREVO_API_KEY + EMAIL_FROM (recommended on Render Free, port 443) or SMTP_* variables.',
+      });
+    }
+
+    const smtpSession =
+      cfg.provider === 'smtp' ? createTransporter({ pool: mode === 'bulk' }) : null;
+    const from = smtpSession ? smtpSession.from : cfg.from;
+    const transporter = smtpSession ? smtpSession.transporter : null;
 
     if (mode === 'test') {
       if (!testEmail) {
-        transporter.close();
+        if (transporter) transporter.close();
         return res.status(400).json({
           success: false,
           message: 'Please provide a valid test recipient email address.',
@@ -600,24 +615,34 @@ router.post('/email/send', async (req, res, next) => {
       const renderedSubject = `[TEST] ${renderTemplate(subject, sampleVars)}`;
       const renderedText = renderTemplate(bodyTemplate, sampleVars);
 
-      await transporter.sendMail({
-        from,
-        to: testEmail,
-        subject: renderedSubject,
-        text: `${renderedText}\n\nPhase-1 Portal: ${sampleVars.phase1Url}`,
-        html: buildHtmlEmail({
-          subject: renderTemplate(subject, sampleVars),
-          bodyText: renderedText,
-          phase1Url: sampleVars.phase1Url,
-          teamName: sampleVars.teamName,
-          registrationId: sampleVars.registrationId,
-        }),
-      });
-      transporter.close();
+      try {
+        await sendEmail({
+          provider: cfg.provider,
+          transporter,
+          from,
+          to: testEmail,
+          subject: renderedSubject,
+          text: `${renderedText}\n\nPhase-1 Portal: ${sampleVars.phase1Url}`,
+          html: buildHtmlEmail({
+            subject: renderTemplate(subject, sampleVars),
+            bodyText: renderedText,
+            phase1Url: sampleVars.phase1Url,
+            teamName: sampleVars.teamName,
+            registrationId: sampleVars.registrationId,
+          }),
+        });
+      } catch (err) {
+        if (transporter) transporter.close();
+        return res.status(502).json({
+          success: false,
+          message: err.message || 'Failed to send test email.',
+        });
+      }
+      if (transporter) transporter.close();
 
       return res.json({
         success: true,
-        message: `Test email sent to ${testEmail}`,
+        message: `Test email sent to ${testEmail} via ${cfg.providerLabel}`,
         data: { sent: 1, failed: 0, failures: [] },
       });
     }
@@ -645,7 +670,7 @@ router.post('/email/send', async (req, res, next) => {
     });
 
     if (recipients.length === 0) {
-      transporter.close();
+      if (transporter) transporter.close();
       return res.status(400).json({
         success: false,
         message: 'No team leaders match the selected filters.',
@@ -655,7 +680,7 @@ router.post('/email/send', async (req, res, next) => {
     let sent = 0;
     const failures = [];
 
-    // Throttled sequential batches to stay well within SMTP provider limits
+    // Throttled sequential sends to stay well within provider limits
     for (const team of recipients) {
       const vars = {
         teamName: team.teamName,
@@ -668,7 +693,9 @@ router.post('/email/send', async (req, res, next) => {
       const renderedText = renderTemplate(bodyTemplate, vars);
 
       try {
-        await transporter.sendMail({
+        await sendEmail({
+          provider: cfg.provider,
+          transporter,
           from,
           to: team.leader.email,
           subject: renderedSubject,
@@ -691,15 +718,14 @@ router.post('/email/send', async (req, res, next) => {
         });
       }
 
-      // Gentle 120ms pause between sends to respect Gmail / SMTP rate limits
       await new Promise((resolve) => setTimeout(resolve, 120));
     }
 
-    transporter.close();
+    if (transporter) transporter.close();
 
     return res.json({
       success: true,
-      message: `Sent ${sent} of ${recipients.length} email(s).${failures.length ? ` ${failures.length} failed.` : ''}`,
+      message: `Sent ${sent} of ${recipients.length} email(s) via ${cfg.providerLabel}.${failures.length ? ` ${failures.length} failed.` : ''}`,
       data: {
         totalTargets: recipients.length,
         sent,

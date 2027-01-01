@@ -29,7 +29,6 @@ Thank you for registering team "{{teamName}}" ({{registrationId}}) from {{campus
 The Phase-1 Problem Statement Submission Portal is now open! Please click the button below and verify using your Registration ID ({{registrationId}}) and this registered Team Leader email address to submit your problem statement.
 
 Please remember:
-• Align your problem with the UN Sustainable Development Goals (SDGs).
 • Keep each response concise within the indicated word limit.
 • Ensure your submission is original (AI-content checks will be conducted).
 • Share updates with all your team members.
@@ -147,26 +146,31 @@ export function AdminEmailTab({ adminKey }: { adminKey: string }) {
             ) : status?.smtpConfigured ? (
               <>
                 <p className="text-[13.5px] font-semibold text-ink">
-                  SMTP Ready ({status.smtpHost}:{status.smtpPort})
+                  Email Ready · {status.providerLabel || `${status.smtpHost}:${status.smtpPort}`}
                 </p>
                 <p className="text-[12.5px] text-muted">
                   Sending from <strong className="text-ink">{status.smtpFrom}</strong> · Active
                   teams: <strong>{status.totalActiveTeams}</strong> · Pending Phase 1:{' '}
                   <strong>{status.pendingSubmission}</strong>
                 </p>
+                {status.provider === 'smtp' && (
+                  <p className="mt-1 text-[11.5px] text-muted">
+                    Tip: Render Free blocks SMTP ports 25/465/587. If sending times out, add{' '}
+                    <code className="text-ink">BREVO_API_KEY</code> +{' '}
+                    <code className="text-ink">EMAIL_FROM</code> to send over HTTPS port 443.
+                  </p>
+                )}
               </>
             ) : (
               <>
                 <p className="text-[13.5px] font-semibold text-ink">
-                  SMTP not configured yet on backend
+                  Email provider not configured yet on backend
                 </p>
                 <p className="mt-0.5 text-[12.5px] text-muted leading-[1.5]">
-                  Add <code className="text-ink">SMTP_HOST</code>,{' '}
-                  <code className="text-ink">SMTP_PORT</code>,{' '}
-                  <code className="text-ink">SMTP_USER</code>,{' '}
-                  <code className="text-ink">SMTP_PASS</code>, and{' '}
-                  <code className="text-ink">SMTP_FROM</code> in Render Environment Variables to
-                  send directly from this tab (or download the leaders CSV below for mail merge).
+                  Recommended on Render Free (port 443 HTTPS): add{' '}
+                  <code className="text-ink">BREVO_API_KEY</code> and{' '}
+                  <code className="text-ink">EMAIL_FROM</code> (free 300 emails/day). Or add{' '}
+                  <code className="text-ink">SMTP_*</code> variables on paid hosts.
                 </p>
               </>
             )}

@@ -313,6 +313,8 @@ export function getAdminProblemStatementsExportUrl(adminKey: string) {
 
 export interface EmailStatusData {
   smtpConfigured: boolean;
+  provider?: 'brevo' | 'resend' | 'smtp' | 'none';
+  providerLabel?: string;
   smtpHost: string | null;
   smtpPort: number | null;
   smtpFrom: string | null;

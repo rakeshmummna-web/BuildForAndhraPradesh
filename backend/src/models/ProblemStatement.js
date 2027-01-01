@@ -36,7 +36,7 @@ const problemStatementSchema = new mongoose.Schema(
       required: true,
       default: 'Software',
     },
-    sdgTheme: { type: String, required: true, trim: true, maxlength: 180 },
+    sdgTheme: { type: String, trim: true, default: '', maxlength: 180 },
 
     // Section A: Problem Definition
     exactProblem: { type: String, required: true, trim: true, maxlength: 2400 },

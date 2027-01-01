@@ -163,7 +163,7 @@ const phase1SubmitZod = z.object({
   category: z.enum(['Software', 'Hardware', 'Hardware & Software'], {
     errorMap: () => ({ message: 'Please select whether your problem is Software, Hardware, or Hardware & Software' }),
   }),
-  sdgTheme: z.string().trim().min(2, 'Please select a UN SDG theme').max(160),
+  sdgTheme: z.string().trim().max(160).optional().default(''),
   exactProblem: requiredWordLimited('What is the exact problem', 150),
   whoAreFacing: requiredWordLimited('Who are facing it', 100),
   whyImportant: requiredWordLimited('Why is it important to solve', 150),
@@ -174,7 +174,7 @@ const phase1SubmitZod = z.object({
   motivation: requiredWordLimited('What motivated you to choose this problem', 120),
   currentSolutions: requiredWordLimited('Current solutions to this problem', 150),
   drawbacks: optionalWordLimited('Drawbacks in current solutions', 150),
-  isRelevant: checklistItemZod('Is it a relevant problem?', 80),
+  isRelevant: checklistItemZod('Is this problem still relevant today?', 80),
   isTeamPassionate: checklistItemZod('Is it one your team feels passionate about?', 80),
   isPainfulOrDesirable: checklistItemZod('Is it highly painful or highly desirable to solve?', 80),
   mattersToMany: checklistItemZod('Is it one that matters to many people or companies?', 80),

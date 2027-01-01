@@ -14,7 +14,6 @@ import {
   Printer,
   ShieldCheck,
 } from 'lucide-react';
-import { SDG_SELECT_OPTIONS } from '@/data/eventData';
 import {
   ChecklistAnswer,
   Phase1Payload,
@@ -40,13 +39,16 @@ const CHECKLIST_QUESTIONS: {
   key: 'isRelevant' | 'isTeamPassionate' | 'isPainfulOrDesirable' | 'mattersToMany' | 'notAlreadySolved';
   number: string;
   label: string;
+  description?: string;
   hint: string;
 }[] = [
   {
     key: 'isRelevant',
     number: '08',
-    label: 'Is it a relevant problem? (Not one already ‘dying’)',
-    hint: 'Explain why this problem is still active, growing, or relevant today.',
+    label: 'Is this problem still relevant today? (Will people still face this in the next few years?)',
+    description:
+      'In simple words: Does this issue affect people right now, and will it continue to matter in the coming years — not an outdated problem that is already fading away or replaced by newer technology? Briefly explain why with an example.',
+    hint: 'e.g., Yes, this problem happens every day and is growing each year because...',
   },
   {
     key: 'isTeamPassionate',
@@ -256,7 +258,6 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
     if (!form.category) {
       return 'Please select whether your problem statement is Software, Hardware, or Hardware & Software.';
     }
-    if (!form.sdgTheme) return 'Please select a primary UN Sustainable Development Goal theme.';
 
     const requiredTextChecks: [string, string, number][] = [
       ['What is the exact problem', form.exactProblem, LIMITS.exactProblem],
@@ -467,9 +468,6 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
         <div className="border border-line bg-canvas divide-y divide-line">
           <div className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
-                {savedRecord.sdgTheme}
-              </p>
               {savedRecord.category ? (
                 <span className="rounded border border-brand/30 bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
                   {savedRecord.category}
@@ -601,7 +599,7 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
             Overview
           </p>
           <h2 className="mt-0.5 text-[19px] font-semibold text-ink">
-            Problem summary &amp; theme
+            Problem summary &amp; category
           </h2>
         </div>
 
@@ -647,25 +645,6 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
               );
             })}
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="ps-sdg" className="block text-[13.5px] font-medium text-ink mb-1.5">
-            Primary UN Sustainable Development Goal (SDG) *
-          </label>
-          <select
-            id="ps-sdg"
-            value={form.sdgTheme}
-            onChange={(e) => setField('sdgTheme', e.target.value)}
-            className={inputCls}
-          >
-            <option value="">Select the closest UN SDG theme</option>
-            {SDG_SELECT_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -839,6 +818,9 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
                   onChange={(val) => setChecklist(q.key, { answer: val })}
                 />
               </div>
+              {q.description ? (
+                <p className="text-[12.5px] leading-[1.55] text-muted">{q.description}</p>
+              ) : null}
               <div className="flex justify-end">
                 <WordCountBadge text={item.explanation} max={LIMITS.checklist} />
               </div>

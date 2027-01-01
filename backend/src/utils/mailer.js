@@ -1,38 +1,173 @@
 const nodemailer = require('nodemailer');
 
-function getSmtpConfig() {
+function parseFrom(rawFrom) {
+  const clean = String(rawFrom || '').trim();
+  const match = clean.match(/^"?([^"<]+)"?\s*<([^>]+)>$/);
+  if (match) {
+    return { name: match[1].trim(), email: match[2].trim() };
+  }
+  return { name: '', email: clean };
+}
+
+function getEmailConfig() {
+  const brevoApiKey = (process.env.BREVO_API_KEY || '').trim();
+  const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
   const host = (process.env.SMTP_HOST || '').trim();
   const port = Number(process.env.SMTP_PORT || 465);
   const user = (process.env.SMTP_USER || '').trim();
   const pass = (process.env.SMTP_PASS || '').trim();
-  const from = (process.env.SMTP_FROM || user || '').trim();
-  const configured = Boolean(host && port && user && pass && from);
+  const from = (process.env.EMAIL_FROM || process.env.SMTP_FROM || user || '').trim();
 
-  return { host, port, user, pass, from, configured };
+  if (brevoApiKey && from) {
+    return {
+      provider: 'brevo',
+      providerLabel: 'Brevo HTTPS API (port 443)',
+      configured: true,
+      from,
+      host: 'api.brevo.com',
+      port: 443,
+    };
+  }
+
+  if (resendApiKey && from) {
+    return {
+      provider: 'resend',
+      providerLabel: 'Resend HTTPS API (port 443)',
+      configured: true,
+      from,
+      host: 'api.resend.com',
+      port: 443,
+    };
+  }
+
+  if (host && port && user && pass && from) {
+    return {
+      provider: 'smtp',
+      providerLabel: `SMTP (${host}:${port})`,
+      configured: true,
+      from,
+      host,
+      port,
+      user,
+      pass,
+    };
+  }
+
+  return {
+    provider: 'none',
+    providerLabel: 'Not configured',
+    configured: false,
+    from: from || null,
+    host: host || null,
+    port: null,
+  };
 }
 
-function createTransporter() {
-  const cfg = getSmtpConfig();
-  if (!cfg.configured) {
+function getSmtpConfig() {
+  return getEmailConfig();
+}
+
+function createTransporter(options = {}) {
+  const cfg = getEmailConfig();
+  if (cfg.provider !== 'smtp') {
     throw new Error(
-      'SMTP is not configured. Please set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and SMTP_FROM in environment variables.'
+      'SMTP is not configured. Add BREVO_API_KEY + EMAIL_FROM (recommended on Render Free) or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM.'
     );
   }
+  const usePool = Boolean(options.pool);
   return {
     transporter: nodemailer.createTransport({
       host: cfg.host,
       port: cfg.port,
       secure: cfg.port === 465,
+      requireTLS: cfg.port === 587,
+      family: 4, // Avoid IPv6 hangs in cloud containers
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
         user: cfg.user,
         pass: cfg.pass,
       },
-      pool: true,
-      maxConnections: 3,
-      maxMessages: 100,
+      pool: usePool,
+      ...(usePool ? { maxConnections: 2, maxMessages: 100 } : {}),
     }),
     from: cfg.from,
   };
+}
+
+async function sendViaBrevo({ from, to, subject, text, html }) {
+  const apiKey = (process.env.BREVO_API_KEY || '').trim();
+  const parsedSender = parseFrom(from);
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': apiKey,
+    },
+    body: JSON.stringify({
+      sender: parsedSender.name
+        ? { name: parsedSender.name, email: parsedSender.email }
+        : { email: parsedSender.email },
+      to: [{ email: to }],
+      subject,
+      textContent: text,
+      htmlContent: html,
+    }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Brevo API error (${res.status})`);
+  }
+  return res.json().catch(() => ({}));
+}
+
+async function sendViaResend({ from, to, subject, text, html }) {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      subject,
+      text,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Resend API error (${res.status})`);
+  }
+  return res.json().catch(() => ({}));
+}
+
+async function sendEmail({ transporter, from, provider, to, subject, text, html }) {
+  if (provider === 'brevo') {
+    return sendViaBrevo({ from, to, subject, text, html });
+  }
+  if (provider === 'resend') {
+    return sendViaResend({ from, to, subject, text, html });
+  }
+  try {
+    return await transporter.sendMail({ from, to, subject, text, html });
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (
+      err?.code === 'ETIMEDOUT' ||
+      err?.code === 'ESOCKET' ||
+      /timeout|timed out/i.test(msg)
+    ) {
+      throw new Error(
+        `SMTP connection timed out (${msg}). Note: Render Free web services block outbound SMTP ports 25/465/587. Use BREVO_API_KEY (recommended, port 443 HTTPS) or RESEND_API_KEY on Render, or upgrade Render to a paid instance.`
+      );
+    }
+    throw err;
+  }
 }
 
 function escapeHtml(str) {
@@ -97,8 +232,10 @@ function buildHtmlEmail({ subject, bodyText, phase1Url, teamName, registrationId
 }
 
 module.exports = {
+  getEmailConfig,
   getSmtpConfig,
   createTransporter,
+  sendEmail,
   renderTemplate,
   buildHtmlEmail,
 };
