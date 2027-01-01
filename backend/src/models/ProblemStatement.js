@@ -30,6 +30,12 @@ const problemStatementSchema = new mongoose.Schema(
     leaderEmail: { type: String, required: true, trim: true, lowercase: true },
 
     problemTitle: { type: String, required: true, trim: true, maxlength: 180 },
+    category: {
+      type: String,
+      enum: ['Software', 'Hardware', 'Hardware & Software'],
+      required: true,
+      default: 'Software',
+    },
     sdgTheme: { type: String, required: true, trim: true, maxlength: 180 },
 
     // Section A: Problem Definition

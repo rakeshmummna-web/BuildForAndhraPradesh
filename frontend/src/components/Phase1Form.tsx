@@ -76,10 +76,13 @@ const CHECKLIST_QUESTIONS: {
 
 const EMPTY_CHECKLIST = (): ChecklistAnswer => ({ answer: '', explanation: '' });
 
+const CATEGORY_OPTIONS = ['Software', 'Hardware', 'Hardware & Software'] as const;
+
 const EMPTY_FORM = (registrationId = '', leaderEmail = ''): Phase1Payload => ({
   registrationId,
   leaderEmail,
   problemTitle: '',
+  category: '',
   sdgTheme: '',
   exactProblem: '',
   whoAreFacing: '',
@@ -196,6 +199,7 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
           registrationId: team.registrationId,
           leaderEmail: email,
           problemTitle: submission.problemTitle || '',
+          category: submission.category || '',
           sdgTheme: submission.sdgTheme || '',
           exactProblem: submission.exactProblem || '',
           whoAreFacing: submission.whoAreFacing || '',
@@ -248,6 +252,9 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
     if (!form.problemTitle.trim()) return 'Please enter a concise Problem Title.';
     if (countWords(form.problemTitle) > LIMITS.problemTitle) {
       return `Problem Title must be ${LIMITS.problemTitle} words or fewer.`;
+    }
+    if (!form.category) {
+      return 'Please select whether your problem statement is Software, Hardware, or Hardware & Software.';
     }
     if (!form.sdgTheme) return 'Please select a primary UN Sustainable Development Goal theme.';
 
@@ -459,9 +466,16 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
 
         <div className="border border-line bg-canvas divide-y divide-line">
           <div className="p-5 sm:p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
-              {savedRecord.sdgTheme}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
+                {savedRecord.sdgTheme}
+              </p>
+              {savedRecord.category ? (
+                <span className="rounded border border-brand/30 bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
+                  {savedRecord.category}
+                </span>
+              ) : null}
+            </div>
             <h3 className="mt-1 text-[20px] font-bold text-ink">{savedRecord.problemTitle}</h3>
             <p className="mt-1 text-[12.5px] text-muted">
               Submitted{' '}
@@ -607,6 +621,32 @@ export function Phase1Form({ initialId = '' }: { initialId?: string }) {
             className={inputCls}
             maxLength={160}
           />
+        </div>
+
+        <div>
+          <label className="block text-[13.5px] font-medium text-ink mb-1.5">
+            Category (Software / Hardware) *
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 border border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
+            {CATEGORY_OPTIONS.map((opt) => {
+              const active = form.category === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setField('category', opt)}
+                  className={`py-2.5 px-3 text-[13.5px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-brand text-white'
+                      : 'bg-canvas text-ink hover:bg-subtle'
+                  }`}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div>

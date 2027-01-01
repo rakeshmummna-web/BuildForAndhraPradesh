@@ -171,6 +171,7 @@ export interface Phase1Payload {
   registrationId: string;
   leaderEmail: string;
   problemTitle: string;
+  category: 'Software' | 'Hardware' | 'Hardware & Software' | '';
   sdgTheme: string;
   exactProblem: string;
   whoAreFacing: string;
@@ -255,12 +256,13 @@ export async function submitPhase1Statement(payload: Phase1Payload) {
 
 export async function fetchAdminProblemStatements(
   adminKey: string,
-  params: { campus?: string; reviewStatus?: string; sdg?: string; search?: string } = {}
+  params: { campus?: string; reviewStatus?: string; sdg?: string; category?: string; search?: string } = {}
 ) {
   const sp = new URLSearchParams();
   if (params.campus) sp.set('campus', params.campus);
   if (params.reviewStatus) sp.set('reviewStatus', params.reviewStatus);
   if (params.sdg) sp.set('sdg', params.sdg);
+  if (params.category) sp.set('category', params.category);
   if (params.search) sp.set('search', params.search);
   const res = await fetch(`${API_BASE}/admin/problem-statements?${sp.toString()}`, {
     headers: { 'x-admin-key': adminKey },
@@ -276,6 +278,7 @@ export async function fetchAdminProblemStatements(
         pendingCount: number;
         byCampus: { campus: string; count: number }[];
         byReviewStatus: { status: string; count: number }[];
+        byCategory?: { category: string; count: number }[];
       };
     };
   }>(res);

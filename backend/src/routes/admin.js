@@ -298,12 +298,13 @@ router.get('/export', async (_req, res, next) => {
 // GET /api/admin/problem-statements - List & filter Phase-1 submissions
 router.get('/problem-statements', async (req, res, next) => {
   try {
-    const { campus, reviewStatus, sdg, search, page = 1, limit = 400 } = req.query;
+    const { campus, reviewStatus, sdg, category, search, page = 1, limit = 400 } = req.query;
     const filter = {};
 
     if (campus && campus !== 'ALL') filter.campus = campus;
     if (reviewStatus && reviewStatus !== 'ALL') filter.reviewStatus = reviewStatus;
     if (sdg && sdg !== 'ALL') filter.sdgTheme = sdg;
+    if (category && category !== 'ALL') filter.category = category;
     if (search && String(search).trim()) {
       const rx = new RegExp(String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [
@@ -319,7 +320,7 @@ router.get('/problem-statements', async (req, res, next) => {
     const pageNum = Math.max(1, Number(page) || 1);
     const limitNum = Math.min(500, Math.max(1, Number(limit) || 400));
 
-    const [items, totalRegistered, totalSubmitted, byCampus, byReviewStatus] = await Promise.all([
+    const [items, totalRegistered, totalSubmitted, byCampus, byReviewStatus, byCategory] = await Promise.all([
       ProblemStatement.find(filter)
         .sort({ submittedAt: -1 })
         .skip((pageNum - 1) * limitNum)
@@ -335,6 +336,10 @@ router.get('/problem-statements', async (req, res, next) => {
         { $group: { _id: '$reviewStatus', count: { $sum: 1 } } },
         { $sort: { count: -1 } },
       ]),
+      ProblemStatement.aggregate([
+        { $group: { _id: '$category', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
     ]);
 
     return res.json({
@@ -347,6 +352,7 @@ router.get('/problem-statements', async (req, res, next) => {
           pendingCount: Math.max(0, totalRegistered - totalSubmitted),
           byCampus: byCampus.map((c) => ({ campus: c._id, count: c.count })),
           byReviewStatus: byReviewStatus.map((s) => ({ status: s._id, count: s.count })),
+          byCategory: byCategory.map((c) => ({ category: c._id || 'Unspecified', count: c.count })),
         },
       },
     });
@@ -408,6 +414,7 @@ router.get('/problem-statements/export', async (_req, res, next) => {
       'Leader Name',
       'Leader Email',
       'Problem Title',
+      'Category (Software/Hardware)',
       'SDG Theme',
       'What is the exact problem',
       'Who are facing it',
@@ -444,6 +451,7 @@ router.get('/problem-statements/export', async (_req, res, next) => {
           r.leaderName,
           r.leaderEmail,
           r.problemTitle,
+          r.category || '',
           r.sdgTheme,
           r.exactProblem,
           r.whoAreFacing,

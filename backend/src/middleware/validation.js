@@ -160,6 +160,9 @@ const phase1SubmitZod = z.object({
   problemTitle: requiredWordLimited('Problem title', 20).refine((v) => v.length <= 160, {
     message: 'Problem title must be 160 characters or fewer',
   }),
+  category: z.enum(['Software', 'Hardware', 'Hardware & Software'], {
+    errorMap: () => ({ message: 'Please select whether your problem is Software, Hardware, or Hardware & Software' }),
+  }),
   sdgTheme: z.string().trim().min(2, 'Please select a UN SDG theme').max(160),
   exactProblem: requiredWordLimited('What is the exact problem', 150),
   whoAreFacing: requiredWordLimited('Who are facing it', 100),

@@ -20,6 +20,7 @@ function sanitizeSubmission(doc) {
     leaderName: doc.leaderName,
     leaderEmail: doc.leaderEmail,
     problemTitle: doc.problemTitle,
+    category: doc.category || 'Software',
     sdgTheme: doc.sdgTheme,
     exactProblem: doc.exactProblem,
     whoAreFacing: doc.whoAreFacing,
@@ -191,6 +192,7 @@ router.post('/submit', async (req, res, next) => {
 
     if (existing) {
       existing.problemTitle = data.problemTitle;
+      existing.category = data.category;
       existing.sdgTheme = data.sdgTheme;
       existing.exactProblem = data.exactProblem;
       existing.whoAreFacing = data.whoAreFacing;
@@ -224,6 +226,7 @@ router.post('/submit', async (req, res, next) => {
         leaderName: team.leader.fullName,
         leaderEmail: email,
         problemTitle: data.problemTitle,
+        category: data.category,
         sdgTheme: data.sdgTheme,
         exactProblem: data.exactProblem,
         whoAreFacing: data.whoAreFacing,

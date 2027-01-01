@@ -58,6 +58,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
   const [campusFilter, setCampusFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [sdgFilter, setSdgFilter] = useState('ALL');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
 
   const [drafts, setDrafts] = useState<
     Record<string, { reviewStatus: string; score: string; reviewerNotes: string }>
@@ -71,6 +72,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
         campus: campusFilter,
         reviewStatus: statusFilter,
         sdg: sdgFilter,
+        category: categoryFilter,
         search,
       });
       setItems(res.data.items);
@@ -91,7 +93,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
     } finally {
       setLoading(false);
     }
-  }, [adminKey, campusFilter, statusFilter, sdgFilter, search]);
+  }, [adminKey, campusFilter, statusFilter, sdgFilter, categoryFilter, search]);
 
   useEffect(() => {
     void loadData();
@@ -246,16 +248,26 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
         }}
         className="border border-line bg-canvas p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3"
       >
-        <div className="relative lg:col-span-4">
+        <div className="relative lg:col-span-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search ID, team, leader, title or problem"
+            placeholder="Search ID, team, leader, title"
             className="w-full rounded-md border border-line bg-canvas pl-9 pr-3 py-2 text-[13px] text-ink placeholder:text-muted/70 outline-none focus:border-brand"
           />
         </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="lg:col-span-2 rounded-md border border-line bg-canvas px-3 py-2 text-[13px] text-ink outline-none focus:border-brand"
+        >
+          <option value="ALL">All categories</option>
+          <option value="Software">Software</option>
+          <option value="Hardware">Hardware</option>
+          <option value="Hardware & Software">Hardware &amp; Software</option>
+        </select>
         <select
           value={campusFilter}
           onChange={(e) => setCampusFilter(e.target.value)}
@@ -283,7 +295,7 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
         <select
           value={sdgFilter}
           onChange={(e) => setSdgFilter(e.target.value)}
-          className="lg:col-span-3 rounded-md border border-line bg-canvas px-3 py-2 text-[13px] text-ink outline-none focus:border-brand"
+          className="lg:col-span-2 rounded-md border border-line bg-canvas px-3 py-2 text-[13px] text-ink outline-none focus:border-brand"
         >
           <option value="ALL">All SDG themes</option>
           {SDG_SELECT_OPTIONS.map((g) => (
@@ -331,6 +343,11 @@ export function AdminProblemStatementsTab({ adminKey }: { adminKey: string }) {
                       <span className="rounded border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
                         {item.campus}
                       </span>
+                      {item.category ? (
+                        <span className="rounded border border-line bg-canvas px-2 py-0.5 text-[11px] font-semibold text-ink">
+                          {item.category}
+                        </span>
+                      ) : null}
                       <span className="rounded border border-brand/30 bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
                         {item.reviewStatus}
                       </span>
